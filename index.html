@@ -65,23 +65,19 @@
         <!-- CONTENIDO -->
         <main class="flex-1 overflow-y-auto pb-24 px-6 pt-5 bg-white relative">
             
-            <!-- DIA -->
             <div id="tab-dia" class="tab-content fade-in">
                 <div class="ml-2.5 space-y-0" id="timeline-container"></div>
                 <div id="partidos-hoy-container"></div>
             </div>
 
-            <!-- TAREAS -->
             <div id="tab-tareas" class="tab-content hidden fade-in">
                 <div id="tareas-list"></div>
             </div>
 
-            <!-- CHICOS -->
             <div id="tab-chicos" class="tab-content hidden fade-in">
                 <div id="chicos-list"></div>
             </div>
 
-            <!-- DEPORTE -->
             <div id="tab-deporte" class="tab-content hidden fade-in">
                 <div class="flex gap-1 bg-gray-100 p-1 rounded-lg mb-6 mx-auto w-max overflow-x-auto hide-scrollbar">
                     <button id="btn-tab-partidos" onclick="switchDeporteSubtab('partidos')" class="px-3 py-1.5 text-xs font-bold rounded-md bg-white shadow-sm text-notion-text transition-all">Partidos</button>
@@ -116,7 +112,6 @@
     </div>
 
     <script>
-        // 1. INICIALIZAR ICONOS
         try { lucide.createIcons(); } catch(e) {}
 
         const URLS = {
@@ -131,7 +126,6 @@
         const appData = { horarioConfig: null, asistentes: [], todo: [], equipos: null, enfrentamientos: null, asistDeporte: null };
         let selectedDate = null;
 
-        // PARSERS
         function parseCSV(str) {
             const arr = []; let quote = false; let row = [], col = '';
             for (let c = 0; c < str.length; c++) {
@@ -194,7 +188,6 @@
             document.getElementById('error-alert').classList.remove('hidden');
         }
 
-        // RENDERIZADO VISUAL
         function renderDateSelector() {
             const container = document.getElementById('header-date-container');
             container.innerHTML = '';
@@ -203,95 +196,6 @@
 
             appData.horarioConfig.daysList.forEach(day => {
                 let dayName = "Día";
-                try { dayName = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"][new Date(2026, 6, parseInt(day)).getDay()]; } catch(e){}
-                
-                const isSelected = day === selectedDate;
-                const btn = document.createElement('button');
-                btn.className = `flex flex-col items-center min-w-[3.2rem] py-2 px-1 rounded-xl cursor-pointer transition-all duration-200 border ${isSelected ? 'bg-notion-text text-white border-notion-text shadow-md scale-105' : 'bg-white text-gray-400 border-gray-100 hover:bg-gray-50'}`;
-                btn.onclick = () => selectDay(day);
-                btn.innerHTML = `<span class="text-[9px] uppercase font-bold tracking-wider">${dayName}</span><span class="text-base font-bold">${day}</span>`;
-                container.appendChild(btn);
-            });
-            renderTimeline();
-            renderPartidosHoy();
-            renderAsistenciaDeporte();
-        }
-
-        function selectDay(day) {
-            if(selectedDate === day) return;
-            selectedDate = day;
-            const timeline = document.getElementById('tab-dia');
-            timeline.classList.remove('fade-in'); void timeline.offsetWidth; timeline.classList.add('fade-in');
-            renderDateSelector();
-        }
-
-        function renderTimeline() {
-            const container = document.getElementById('timeline-container');
-            container.innerHTML = '';
-            
-            if(!appData.horarioConfig || !appData.horarioConfig.dateCols) return;
-            
-            let dayRange = appData.horarioConfig.dateCols[selectedDate];
-            if(!dayRange) return container.innerHTML = '<p class="text-sm text-gray-400 mt-4 italic">No hay planes para hoy.</p>';
-
-            let csv = appData.horarioConfig.csv;
-            let coursesRow = appData.horarioConfig.coursesRow;
-
-            let currentTime = new Date();
-            let currentTotalMinutes = currentTime.getHours() * 60 + currentTime.getMinutes();
-            let todayStr = currentTime.getDate().toString();
-            let isToday = (selectedDate === todayStr);
-
-            let eventsByTime = [];
-
-            for(let r = appData.horarioConfig.datesRowIdx + 2; r < csv.length; r++) { 
-                let row = csv[r];
-                if(!row) continue;
-                
-                let timeMatch = row.find(c => c && /^\d{1,2}:\d{2}/.test(c.trim()));
-                let time = timeMatch ? timeMatch.trim() : '';
-
-                if (time) {
-                    let eventMap = {};
-                    let hasEvents = false;
-
-                    for(let c = dayRange.start; c <= dayRange.end; c++) {
-                        let cell = row[c] ? row[c].trim() : '';
-                        let course = coursesRow[c] ? coursesRow[c].trim() : '';
-                        
-                        if (cell && !cell.includes('#REF!') && cell !== time) {
-                            hasEvents = true;
-                            if (!eventMap[cell]) eventMap[cell] = [];
-                            if (course && !eventMap[cell].includes(course)) {
-                                eventMap[cell].push(course);
-                            }
-                        }
-                    }
-
-                    if (hasEvents) {
-                        let timeParts = time.split(':');
-                        eventsByTime.push({
-                            time: time,
-                            timeMins: parseInt(timeParts[0]) * 60 + parseInt(timeParts[1]),
-                            eventMap: eventMap
-                        });
-                    }
-                }
-            }
-
-            let activeIdx = -1;
-            if (isToday) {
-                for(let i = 0; i < eventsByTime.length; i++) {
-                    if (currentTotalMinutes >= eventsByTime[i].timeMins) activeIdx = i;
-                }
-            }
-
-            eventsByTime.forEach((block, idx) => {
-                let isActive = (idx === activeIdx);
-                let isLast = (idx === eventsByTime.length - 1);
-                
-                let el = document.createElement('div');
-                el.id = 'timeblock-' + idx;
-                
-                let lineClass = isActive ? "before:bg-notion-bluetext" : "before:bg-gray-200";
-                if (isLast) line
+                try { 
+                    const days = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+                    dayName = days[new Date(2026, 6, parseInt(day)).getDay()];
