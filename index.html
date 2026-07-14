@@ -27,7 +27,6 @@
             }
         }
     </script>
-    <!-- Script de iconos SIN defer para evitar bloqueos -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <style>
@@ -42,17 +41,16 @@
 
     <div class="max-w-md mx-auto bg-notion-bg min-h-[100dvh] relative shadow-2xl flex flex-col overflow-hidden">
 
-        <!-- PANTALLA DE CARGA -->
+        <!-- CARGA -->
         <div id="loading-screen" class="absolute inset-0 bg-white/95 backdrop-blur-sm z-50 flex flex-col items-center justify-center transition-opacity duration-300">
             <div class="w-10 h-10 mb-4 border-4 border-gray-200 border-t-notion-bluetext rounded-full animate-spin"></div>
-            <p class="text-sm font-medium text-gray-500" id="loading-text">Sincronizando Campamento...</p>
+            <p class="text-sm font-medium text-gray-500">Sincronizando Campamento...</p>
         </div>
 
-        <!-- ALERTA DE ERROR -->
         <div id="error-alert" class="hidden absolute top-4 left-4 right-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl z-50 shadow-lg flex items-start gap-3">
             <div>
                 <strong class="font-bold text-sm">Aviso Importante</strong>
-                <span class="block text-xs mt-1 text-red-600" id="error-msg-text">Revisa tu internet para cargar los datos.</span>
+                <span class="block text-xs mt-1 text-red-600" id="error-msg-text">Revisa tu internet para cargar los últimos datos.</span>
             </div>
             <button onclick="document.getElementById('error-alert').classList.add('hidden')" class="ml-auto font-bold text-lg leading-none">&times;</button>
         </div>
@@ -84,13 +82,11 @@
 
             <div id="tab-deporte" class="tab-content hidden fade-in">
                 <div class="flex gap-1 bg-gray-100 p-1 rounded-lg mb-6 mx-auto w-max overflow-x-auto hide-scrollbar">
-                    <button id="btn-tab-partidos" onclick="switchDeporteSubtab('partidos')" class="px-3 py-1.5 text-xs font-bold rounded-md bg-white shadow-sm text-notion-text transition-all">Partidos</button>
-                    <button id="btn-tab-equipos" onclick="switchDeporteSubtab('equipos')" class="px-3 py-1.5 text-xs font-bold rounded-md text-gray-500 transition-all">Equipos</button>
-                    <button id="btn-tab-asistencia" onclick="switchDeporteSubtab('asistencia')" class="px-3 py-1.5 text-xs font-bold rounded-md text-gray-500 transition-all">Asistencia</button>
+                    <button id="btn-tab-partidos" onclick="switchDeporteSubtab('partidos')" class="px-5 py-1.5 text-xs font-bold rounded-md bg-white shadow-sm text-notion-text transition-all">Partidos</button>
+                    <button id="btn-tab-equipos" onclick="switchDeporteSubtab('equipos')" class="px-5 py-1.5 text-xs font-bold rounded-md text-gray-500 transition-all">Equipos</button>
                 </div>
                 <div id="deporte-partidos-view"></div>
                 <div id="deporte-equipos-view" class="hidden"></div>
-                <div id="deporte-asistencia-view" class="hidden"></div>
             </div>
         </main>
 
@@ -116,27 +112,18 @@
     </div>
 
     <script>
-        // CONTROL DE ERRORES ROBUSTO
-        function showError(msg, err = null) {
-            document.getElementById('loading-screen').classList.add('hidden');
-            let errorTxt = msg;
-            if (err) errorTxt += ' (' + (err.message || err) + ')';
-            document.getElementById('error-msg-text').innerText = errorTxt;
-            document.getElementById('error-alert').classList.remove('hidden');
-        }
-
         const URLS = {
             horario: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTpZH_o2xSBmPwbrPKwDnB8OAtyDk7RdCRiQArRsICa_2Iuhc54Qv9NkhE0xG6G1x9Eix3_6e0Wexkd/pub?gid=105303614&single=true&output=csv',
             asistentes: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTpZH_o2xSBmPwbrPKwDnB8OAtyDk7RdCRiQArRsICa_2Iuhc54Qv9NkhE0xG6G1x9Eix3_6e0Wexkd/pub?gid=1000024898&single=true&output=csv',
             todo: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTpZH_o2xSBmPwbrPKwDnB8OAtyDk7RdCRiQArRsICa_2Iuhc54Qv9NkhE0xG6G1x9Eix3_6e0Wexkd/pub?gid=146426802&single=true&output=csv',
             equipos: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTpZH_o2xSBmPwbrPKwDnB8OAtyDk7RdCRiQArRsICa_2Iuhc54Qv9NkhE0xG6G1x9Eix3_6e0Wexkd/pub?gid=1959663951&single=true&output=csv',
-            enfrentamientos: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTpZH_o2xSBmPwbrPKwDnB8OAtyDk7RdCRiQArRsICa_2Iuhc54Qv9NkhE0xG6G1x9Eix3_6e0Wexkd/pub?gid=546465135&single=true&output=csv',
-            asistDeporte: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTpZH_o2xSBmPwbrPKwDnB8OAtyDk7RdCRiQArRsICa_2Iuhc54Qv9NkhE0xG6G1x9Eix3_6e0Wexkd/pub?gid=1896769880&single=true&output=csv'
+            enfrentamientos: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTpZH_o2xSBmPwbrPKwDnB8OAtyDk7RdCRiQArRsICa_2Iuhc54Qv9NkhE0xG6G1x9Eix3_6e0Wexkd/pub?gid=546465135&single=true&output=csv'
         };
 
-        const appData = { horarioConfig: null, asistentes: [], todo: [], equiposConfig: [], enfrentamientosConfig: [], asistDeporte: null };
+        const appData = { horarioConfig: null, asistentes: [], todo: [], equiposConfig: [], enfrentamientosConfig: [] };
         let selectedDate = null;
 
+        // -- PARSERS --
         function parseCSV(str) {
             const arr = []; let quote = false; let row = [], col = '';
             for (let c = 0; c < str.length; c++) {
@@ -178,7 +165,6 @@
             if (datesRowIdx !== -1) {
                 let row = csvArray[datesRowIdx];
                 coursesRow = csvArray[datesRowIdx + 1] || []; 
-                
                 let currentDay = null;
                 for(let i = 0; i < row.length; i++) {
                     let val = row[i] ? row[i].trim() : '';
@@ -193,26 +179,86 @@
             return { csv: csvArray, datesRowIdx, dateCols, daysList, coursesRow };
         }
 
+        // ESCÁNER QUIRÚRGICO DE EQUIPOS (Basado en tu imagen)
+        function processEquipos(csvArray) {
+            if(!csvArray || csvArray.length === 0) return [];
+            let equiposList = [];
+            
+            // Recorremos todas las filas buscando la palabra "EQUIPO"
+            for(let r = 0; r < csvArray.length; r++) {
+                let row = csvArray[r];
+                if(!row) continue;
+
+                for(let c = 0; c < row.length; c++) {
+                    let cellValue = row[c] ? String(row[c]).trim().toUpperCase() : '';
+                    
+                    // Si la celda contiene EQUIPO (Ej: EQUIPO 1 - A)
+                    if(cellValue.includes('EQUIPO')) {
+                        let eqName = row[c].trim();
+                        let players = [];
+                        
+                        // Bajamos por esa columna para sacar los jugadores (paramos si hay hueco u otro equipo)
+                        for(let subR = r + 1; subR < csvArray.length; subR++) {
+                            let pCell = csvArray[subR][c] ? String(csvArray[subR][c]).trim() : '';
+                            if (pCell.toUpperCase().includes('EQUIPO')) break; // Termina este bloque
+                            if (pCell !== '' && !pCell.includes('#REF')) {
+                                players.push(pCell);
+                            }
+                        }
+                        
+                        if(players.length > 0) {
+                            equiposList.push({ name: eqName, players: players });
+                        }
+                    }
+                }
+            }
+            return equiposList;
+        }
+
+        // ESCÁNER QUIRÚRGICO DE ENFRENTAMIENTOS (Basado en tu imagen)
         function processEnfrentamientos(csvArray) {
             if(!csvArray || csvArray.length === 0) return [];
             let partidos = [];
-            let currentDayRow = null;
-            
+            let currentDay = null;
+            let currentSportsRow = null; // Fila donde pone "F7, Volley, Basket"
+
             for(let r = 0; r < csvArray.length; r++) {
                 let row = csvArray[r];
                 if(!row || !Array.isArray(row)) continue;
 
-                let dayMatch = row.find(c => c && /^\d{1,2}$/.test(String(c).trim()));
-                if (dayMatch) currentDayRow = String(dayMatch).trim();
+                // Columna 0 es Día, Col 1 es Jornada/Hora
+                let dayCell = row[0] ? String(row[0]).trim() : '';
+                let horaCell = row[1] ? String(row[1]).trim() : '';
 
-                for(let c = 0; c < row.length; c++) {
-                    let cell = row[c] ? String(row[c]).trim().toUpperCase() : '';
-                    if (cell === 'VS') {
-                        let eq1 = (c > 0) ? String(row[c-1]).trim() : 'Equipo A';
-                        let eq2 = (c < row.length - 1) ? String(row[c+1]).trim() : 'Equipo B';
-                        let meta = currentDayRow || 'Sin fecha';
-                        if(eq1 && eq2 && !eq1.includes('#REF') && !eq2.includes('#REF')) {
-                            partidos.push({ day: meta, eq1: eq1, eq2: eq2 });
+                if(/^\d{1,2}$/.test(dayCell)) currentDay = dayCell;
+                
+                // Si la fila es "Deporte", significa que las siguientes celdas tienen los nombres del deporte
+                if(horaCell.toUpperCase() === 'DEPORTE') {
+                    currentSportsRow = [...row];
+                    continue; // Pasamos a la siguiente fila donde están las horas
+                }
+
+                // Si es una fila de hora (Ej: 12:30, 13:00) y hay partidos ("vs")
+                if(horaCell.includes(':') && currentDay) {
+                    for(let c = 2; c < row.length; c++) {
+                        let matchCell = row[c] ? String(row[c]).trim() : '';
+                        
+                        if(matchCell.toLowerCase().includes('vs')) {
+                            // Separar equipos por el 'vs'
+                            let parts = matchCell.toLowerCase().split('vs');
+                            let eq1 = parts[0].trim().toUpperCase();
+                            let eq2 = parts[1].trim().toUpperCase();
+                            
+                            // Sacamos el deporte de la cabecera correspondiente
+                            let sportName = (currentSportsRow && currentSportsRow[c]) ? String(currentSportsRow[c]).trim() : 'Deporte';
+                            
+                            partidos.push({
+                                day: currentDay,
+                                time: horaCell,
+                                sport: sportName,
+                                eq1: eq1,
+                                eq2: eq2
+                            });
                         }
                     }
                 }
@@ -220,31 +266,13 @@
             return partidos;
         }
 
-        function processEquipos(csvArray) {
-            if(!csvArray || csvArray.length === 0) return [];
-            let equiposList = [];
-
-            let hIdx = csvArray.findIndex(r => r && r.some(c => c && String(c).toUpperCase().includes('EQUIPO')));
-            if(hIdx === -1) return [];
-
-            let headersRow = csvArray[hIdx];
-
-            for(let c = 0; c < headersRow.length; c++) {
-                let colName = headersRow[c] ? String(headersRow[c]).trim() : '';
-                if(colName.toUpperCase().includes('EQUIPO')) {
-                    let players = [];
-                    for(let r = hIdx + 1; r < csvArray.length; r++) {
-                        if(csvArray[r] && csvArray[r][c]) {
-                            let val = String(csvArray[r][c]).trim();
-                            if(val !== '' && !val.includes('#REF')) players.push(val);
-                        }
-                    }
-                    if(players.length > 0) equiposList.push({ name: colName, players: players });
-                }
-            }
-            return equiposList;
+        function showError(msg) {
+            document.getElementById('loading-screen').classList.add('hidden');
+            document.getElementById('error-msg-text').innerText = msg;
+            document.getElementById('error-alert').classList.remove('hidden');
         }
 
+        // -- RENDERIZADO VISUAL --
         function renderDateSelector() {
             const container = document.getElementById('header-date-container');
             container.innerHTML = '';
@@ -265,7 +293,6 @@
                 container.appendChild(btn);
             });
             renderTimeline();
-            renderAsistenciaDeporte();
         }
 
         function selectDay(day) {
@@ -276,6 +303,7 @@
             renderDateSelector();
         }
 
+        // PINTADO DEL HORARIO E INCRUSTADO DE PARTIDOS
         function renderTimeline() {
             const container = document.getElementById('timeline-container');
             container.innerHTML = '';
@@ -284,24 +312,20 @@
             let dayRange = appData.horarioConfig.dateCols[selectedDate];
             if(!dayRange) return container.innerHTML = '<p class="text-sm text-gray-400 mt-4 italic">No hay planes para hoy.</p>';
 
-            // Preparar partidos de este día
-            let partidosHoy = (appData.enfrentamientosConfig || []).filter(p => {
-                return p.day.includes(selectedDate) || selectedDate.includes(p.day);
-            });
+            // Filtrar partidos que tocan SOLO ESTE DÍA
+            let partidosHoy = appData.enfrentamientosConfig.filter(p => p.day === selectedDate);
 
             let csv = appData.horarioConfig.csv;
             let coursesRow = appData.horarioConfig.coursesRow;
 
             let currentTime = new Date();
             let currentTotalMinutes = currentTime.getHours() * 60 + currentTime.getMinutes();
-            let todayStr = currentTime.getDate().toString();
-            let isToday = (selectedDate === todayStr);
-
+            let isToday = (selectedDate === currentTime.getDate().toString());
             let eventsByTime = [];
 
             for(let r = appData.horarioConfig.datesRowIdx + 2; r < csv.length; r++) { 
                 let row = csv[r];
-                if(!row || !Array.isArray(row)) continue;
+                if(!row) continue;
                 
                 let timeMatch = row.find(c => c && /^\d{1,2}:\d{2}/.test(String(c).trim()));
                 let time = timeMatch ? String(timeMatch).trim() : '';
@@ -358,8 +382,7 @@
                 let timeBadge = isActive ? `<span class="ml-2 bg-notion-blue text-notion-bluetext px-1.5 py-0.5 rounded text-[9px] uppercase tracking-wider font-bold">Ahora</span>` : '';
                 let timeColor = isActive ? "text-notion-bluetext font-extrabold" : "text-gray-400 font-bold";
 
-                // Variable para comprobar si aquí toca deporte y meter los partidos
-                let containsDeporte = false;
+                let isDeporteTime = false;
 
                 let textHtml = Object.keys(block.eventMap).map(evName => {
                     let courses = block.eventMap[evName];
@@ -374,7 +397,7 @@
                         bgStyle = 'bg-orange-100 border-orange-200 text-orange-900';
                     } else if (evLower.includes('deporte') || evLower.includes('piscina') || evLower.includes('olimpiadas') || evLower.includes('futsal') || evLower.includes('voley') || evLower.includes('padel') || evLower.includes('gymkhana')) {
                         bgStyle = 'bg-emerald-100 border-emerald-200 text-emerald-900';
-                        containsDeporte = true; // ACTIVAMOS LA BANDERA DE DEPORTE
+                        if(evLower.includes('deporte')) isDeporteTime = true; // ACTIVADOR PARA PARTIDOS
                     } else if (evLower.includes('charla') || evLower.includes('taller') || evLower.includes('oratoria') || evLower.includes('hemiciclo') || evLower.includes('debate') || evLower.includes('sesión') || evLower.includes('personalidad') || evLower.includes('dinamica')) {
                         bgStyle = 'bg-blue-100 border-blue-200 text-blue-900';
                     } else if (evLower.includes('chill') || evLower.includes('juegos') || evLower.includes('película') || evLower.includes('show') || evLower.includes('rommel') || evLower.includes('ceporrete') || evLower.includes('viaje')) {
@@ -389,23 +412,30 @@
                     return `<div class="font-semibold text-[13px] mt-2 rounded-xl px-3.5 py-2.5 shadow-sm leading-snug border ${bgStyle}">${courseBadge}${evName.replace(/\n/g, '<br>')}</div>`;
                 }).join('');
 
-                // INCORPORAR PARTIDOS DENTRO DEL HORARIO SI HAY DEPORTE
+                // INCRUSTAR PARTIDOS
                 let partidosIncrustados = '';
-                if (containsDeporte && partidosHoy.length > 0) {
+                if (isDeporteTime && partidosHoy.length > 0) {
                     partidosIncrustados = `
-                    <div class="mt-3 bg-emerald-50 rounded-xl p-3 border border-emerald-100">
-                        <h4 class="text-[10px] font-extrabold text-emerald-700 uppercase tracking-wider mb-2">🏆 Partidos del Día</h4>
+                    <div class="mt-2.5 bg-emerald-50/80 rounded-xl p-3 border border-emerald-100/60">
+                        <h4 class="text-[10px] font-extrabold text-emerald-700 uppercase tracking-wider mb-2 flex items-center gap-1">🏆 Cuadrante de Hoy</h4>
                         <div class="space-y-2">
                             ${partidosHoy.map(p => `
-                                <div class="bg-white border border-emerald-100/50 rounded-lg p-2 shadow-sm flex items-center justify-between">
-                                    <span class="font-bold text-[12px] flex-1 text-center truncate text-notion-text">${p.eq1}</span>
-                                    <span class="text-[9px] font-black text-gray-400 mx-2 bg-gray-50 px-1.5 py-0.5 rounded">VS</span>
-                                    <span class="font-bold text-[12px] flex-1 text-center truncate text-notion-text">${p.eq2}</span>
+                                <div class="bg-white border border-emerald-100/50 rounded-lg p-2 shadow-sm">
+                                    <div class="flex justify-between items-center mb-1.5">
+                                        <span class="text-[9px] font-black bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded">${p.time}</span>
+                                        <span class="text-[9px] font-bold text-gray-400 uppercase tracking-widest">${p.sport}</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-bold text-[12px] flex-1 text-center truncate text-notion-text">Eq. ${p.eq1}</span>
+                                        <span class="text-[9px] font-black text-gray-300 mx-1">VS</span>
+                                        <span class="font-bold text-[12px] flex-1 text-center truncate text-notion-text">Eq. ${p.eq2}</span>
+                                    </div>
                                 </div>
                             `).join('')}
                         </div>
                     </div>`;
-                    partidosHoy = []; // Vaciamos para que no se dupliquen si hay dos horas de deporte (se muestran en la primera)
+                    // Vaciar array para que no repita si hay otra celda que diga "Deporte"
+                    partidosHoy = []; 
                 }
 
                 el.innerHTML = `${dotHtml}<p class="text-[11px] ${timeColor} mb-0.5 tracking-wider flex items-center">${block.time} ${timeBadge}</p><div class="space-y-2 pr-2">${textHtml}${partidosIncrustados}</div>`;
@@ -420,10 +450,13 @@
             }
         }
 
+        // DEPORTES (Partidos Global y Equipos)
         function switchDeporteSubtab(tab) {
-            ['partidos', 'equipos', 'asistencia'].forEach(t => {
-                document.getElementById('btn-tab-' + t).classList.replace('bg-white', 'transparent') || document.getElementById('btn-tab-' + t).classList.replace('text-notion-text', 'text-gray-500');
-                document.getElementById('btn-tab-' + t).classList.remove('shadow-sm');
+            ['partidos', 'equipos'].forEach(t => {
+                let btn = document.getElementById('btn-tab-' + t);
+                btn.classList.replace('bg-white', 'transparent');
+                btn.classList.replace('text-notion-text', 'text-gray-500');
+                btn.classList.remove('shadow-sm');
                 document.getElementById('deporte-' + t + '-view').classList.add('hidden');
             });
 
@@ -437,80 +470,69 @@
 
             if(tab === 'partidos') renderTodosPartidos();
             else if(tab === 'equipos') renderEquipos();
-            else if(tab === 'asistencia') renderAsistenciaDeporte();
         }
 
         function renderTodosPartidos() {
             const container = document.getElementById('deporte-partidos-view');
             let data = appData.enfrentamientosConfig;
-            if(!data || data.length === 0) return container.innerHTML = '<p class="text-center text-sm text-gray-400">Sin partidos programados.</p>';
+            if(!data || data.length === 0) return container.innerHTML = '<p class="text-center text-sm text-gray-400 mt-4">Sin partidos programados.</p>';
             
-            let html = '<div class="space-y-3">';
+            // Agrupar por día para que quede bonito
+            let daysObj = {};
             data.forEach(p => {
-                html += `
-                <div class="bg-white border border-gray-100 rounded-xl p-4 shadow-sm">
-                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 text-center">Día ${p.day}</p>
-                    <div class="flex items-center justify-between w-full">
-                        <span class="font-bold text-sm text-center flex-1 leading-tight">${p.eq1}</span>
-                        <span class="text-[10px] font-black text-gray-300 mx-2 bg-gray-50 px-1.5 py-1 rounded">VS</span>
-                        <span class="font-bold text-sm text-center flex-1 leading-tight">${p.eq2}</span>
-                    </div>
-                </div>`;
+                if(!daysObj[p.day]) daysObj[p.day] = [];
+                daysObj[p.day].push(p);
             });
+
+            let html = '<div class="space-y-4">';
+            for(let d in daysObj) {
+                html += `
+                <div class="bg-white border border-gray-100 rounded-xl p-3 shadow-sm">
+                    <h3 class="text-[11px] font-extrabold text-gray-400 uppercase tracking-widest mb-3 text-center border-b border-gray-50 pb-2">DÍA ${d}</h3>
+                    <div class="space-y-2">
+                `;
+                daysObj[d].forEach(p => {
+                    html += `
+                    <div class="bg-gray-50/50 rounded-lg p-2 border border-gray-100">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-[9px] font-bold text-gray-500">${p.time}</span>
+                            <span class="text-[9px] font-bold text-gray-400 uppercase">${p.sport}</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-[12px] text-center flex-1">Eq. ${p.eq1}</span>
+                            <span class="text-[9px] font-black text-gray-300 mx-2">VS</span>
+                            <span class="font-bold text-[12px] text-center flex-1">Eq. ${p.eq2}</span>
+                        </div>
+                    </div>`;
+                });
+                html += `</div></div>`;
+            }
             container.innerHTML = html + '</div>';
         }
 
         function renderEquipos() {
             const container = document.getElementById('deporte-equipos-view');
             let eqs = appData.equiposConfig;
-            if (!eqs || eqs.length === 0) return container.innerHTML = '<p class="text-sm text-gray-400 text-center">Sin equipos configurados.</p>';
+            if (!eqs || eqs.length === 0) return container.innerHTML = '<p class="text-sm text-gray-400 text-center mt-4">Sin equipos configurados.</p>';
             
-            let html = '';
+            let html = '<div class="grid grid-cols-1 gap-3">';
             eqs.forEach(eq => {
                 html += `
-                <div class="bg-white border border-gray-100 rounded-xl p-4 shadow-sm mb-4">
-                    <h3 class="font-bold text-notion-text mb-3 uppercase text-xs tracking-wider border-b border-gray-100 pb-2 flex items-center gap-2">🛡️ ${eq.name}</h3>
-                    <ul class="space-y-1.5">${eq.players.map(p => `<li class="text-sm text-gray-600 font-medium">${p}</li>`).join('')}</ul>
-                </div>`;
-            });
-            container.innerHTML = html;
-        }
-
-        function renderAsistenciaDeporte() {
-            const container = document.getElementById('deporte-asistencia-view');
-            let asis = appData.asistDeporte;
-            if (!asis || asis.data.length === 0) return container.innerHTML = '<p class="text-sm text-gray-400 text-center">Sin datos de asistencia.</p>';
-            
-            let currentDayHeader = asis.headers.find(h => h.includes(selectedDate));
-            let html = `<p class="text-[11px] text-gray-500 text-center mb-4 leading-relaxed bg-notion-gray p-2 rounded-lg border border-gray-200">Mostrando asistencia del día <b>${selectedDate}</b>.<br>Cambia de día en la pestaña "Día" para ver otra fecha.</p><div class="space-y-2">`;
-            
-            asis.data.forEach(row => {
-                let name = row[asis.headers[0]] || 'Desconocido';
-                let isPresent = true; 
-                if(currentDayHeader && row[currentDayHeader]) {
-                     let val = String(row[currentDayHeader]).toLowerCase();
-                     if(val.includes('no') || val.includes('voluntariado') || val.includes('falta')) isPresent = false;
-                }
-                
-                let color = isPresent ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-red-50 text-red-600 border border-red-100';
-                let text = isPresent ? 'Disponible' : (currentDayHeader ? row[currentDayHeader] : 'No disp.');
-                
-                html += `
-                <div class="flex items-center justify-between bg-white border border-gray-100 p-3 rounded-xl shadow-sm">
-                    <span class="font-semibold text-[13px] text-notion-text truncate mr-2">${name}</span>
-                    <span class="${color} text-[9px] font-extrabold px-2 py-1 rounded uppercase tracking-wide truncate max-w-[110px] text-right flex-shrink-0">${text}</span>
+                <div class="bg-white border border-gray-100 rounded-xl p-4 shadow-sm">
+                    <h3 class="font-extrabold text-notion-text mb-3 uppercase text-[12px] tracking-wider border-b border-gray-100 pb-2 flex items-center gap-2">🛡️ ${eq.name}</h3>
+                    <ul class="space-y-1">${eq.players.map(p => `<li class="text-[13px] text-gray-600 font-medium">${p}</li>`).join('')}</ul>
                 </div>`;
             });
             container.innerHTML = html + '</div>';
         }
 
+        // TAREAS INTELIGENTES (Solo pendientes)
         function renderTareas() {
             const container = document.getElementById('tareas-list');
             container.innerHTML = '';
             
             if(!appData.todo || appData.todo.length === 0) {
-                container.innerHTML = '<p class="text-sm text-gray-400 text-center mt-10">Lista de tareas vacía.</p>';
-                return;
+                return container.innerHTML = '<p class="text-sm text-gray-400 text-center mt-10">Lista vacía.</p>';
             }
 
             let keys = Object.keys(appData.todo[0]);
@@ -523,6 +545,7 @@
                 
                 if(!title) return;
 
+                // Ocultar si está hecho
                 if (status.includes('hecho') || status.includes('completada') || status.includes('sí') || status.includes('si')) {
                     return; 
                 }
@@ -533,10 +556,10 @@
                 el.className = "bg-white p-4 rounded-xl border border-gray-100 shadow-sm mb-3 border-l-4 border-l-notion-orangetext";
                 el.innerHTML = `
                     <div class="flex justify-between items-start mb-2">
-                        <h3 class="font-bold text-[14px] text-notion-text leading-tight">${title}</h3>
-                        ${t[keys[2]] ? `<span class="text-[10px] bg-notion-orange/50 text-notion-orangetext px-2 py-0.5 rounded uppercase font-bold whitespace-nowrap ml-2">${t[keys[2]]}</span>` : ''}
+                        <h3 class="font-bold text-[14px] text-notion-text leading-tight pr-2">${title}</h3>
+                        ${t[keys[2]] ? `<span class="text-[9px] bg-notion-orange/50 text-notion-orangetext px-2 py-0.5 rounded uppercase font-bold whitespace-nowrap">${t[keys[2]]}</span>` : ''}
                     </div>
-                    <div class="flex items-center gap-1.5 text-xs font-semibold text-gray-500 mt-2 bg-gray-50 inline-flex px-2 py-1 rounded border border-gray-100">👤 ${resp}</div>
+                    <div class="flex items-center gap-1.5 text-[11px] font-semibold text-gray-500 mt-2 bg-gray-50 inline-flex px-2 py-1 rounded border border-gray-100">👤 ${resp}</div>
                 `;
                 container.appendChild(el);
             });
@@ -546,7 +569,7 @@
                 <div class="flex flex-col items-center justify-center mt-12 text-center px-4">
                     <span class="text-4xl mb-3">🎉</span>
                     <h3 class="text-lg font-bold text-notion-text mb-1">¡Todo completado!</h3>
-                    <p class="text-sm text-gray-500">No quedan tareas pendientes en la lista.</p>
+                    <p class="text-sm text-gray-500">No quedan tareas pendientes de la organización.</p>
                 </div>`;
             }
         }
@@ -614,35 +637,33 @@
             else if(tabId === 'tab-deporte') { titleEl.innerText = "Deportes"; dateCont.classList.add('hidden'); filterCont.classList.add('hidden'); switchDeporteSubtab('partidos'); }
         }
 
-        // ARRANQUE BLINDADO
+        // MOTOR INICIAL
         function iniciarApp() {
-            const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT_CONEXION')), 10000));
+            const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT_CONEXION')), 12000));
 
             const fetchPromises = Promise.all([
                 fetch(URLS.horario).then(r => r.ok ? r.text() : Promise.reject('Error horario')),
                 fetch(URLS.asistentes).then(r => r.ok ? r.text() : Promise.reject('Error asistentes')),
                 fetch(URLS.todo).then(r => r.ok ? r.text() : Promise.reject('Error todo')),
                 fetch(URLS.equipos).then(r => r.ok ? r.text() : Promise.reject('Error equipos')),
-                fetch(URLS.enfrentamientos).then(r => r.ok ? r.text() : Promise.reject('Error enfrentamientos')),
-                fetch(URLS.asistDeporte).then(r => r.ok ? r.text() : Promise.reject('Error asistencia deporte'))
+                fetch(URLS.enfrentamientos).then(r => r.ok ? r.text() : Promise.reject('Error enfrentamientos'))
             ]);
 
             Promise.race([fetchPromises, timeoutPromise])
-            .then(([csvHor, csvAsis, csvTodo, csvEq, csvEnf, csvAsisDep]) => {
+            .then(([csvHor, csvAsis, csvTodo, csvEq, csvEnf]) => {
                 try {
                     appData.horarioConfig = processHorarioData(parseCSV(csvHor));
                     appData.todo = parseGenericTable(parseCSV(csvTodo)).data;
                     appData.equiposConfig = processEquipos(parseCSV(csvEq));
                     appData.enfrentamientosConfig = processEnfrentamientos(parseCSV(csvEnf));
-                    appData.asistDeporte = parseGenericTable(parseCSV(csvAsisDep));
                     appData.asistentes = parseGenericTable(parseCSV(csvAsis)).data;
                 } catch(e) {
                     console.error(e);
-                    return showError('Error procesando celdas.', e);
+                    return showError('Error procesando celdas del Excel.', e);
                 }
 
                 if (!appData.horarioConfig.daysList || appData.horarioConfig.daysList.length === 0) {
-                    return showError('No pude encontrar los días (16, 17...) en el horario.');
+                    return showError('No encontré la fila de los días (16, 17...) en el horario.');
                 }
 
                 let today = new Date().getDate().toString();
@@ -657,11 +678,10 @@
 
             }).catch(err => {
                 console.error(err);
-                showError('Comprueba tu conexión a internet o los enlaces.', err);
+                showError('Comprueba tu conexión a internet o los enlaces de Google Sheets.', err);
             });
         }
 
-        // Ejecutar inmediatamente
         iniciarApp();
     </script>
 </body>
