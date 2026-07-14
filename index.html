@@ -3,6 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <!-- ETIQUETAS ANTI-CACHÉ (Obliga a descargar la versión nueva) -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    
     <title>GZ Camp 2026</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +27,7 @@
             }
         }
     </script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
 
     <style>
         body { -webkit-tap-highlight-color: transparent; background-color: #F7F7F5; overscroll-behavior-y: none; }
@@ -37,19 +43,16 @@
 
         <!-- CARGA -->
         <div id="loading-screen" class="absolute inset-0 bg-white/95 backdrop-blur-sm z-50 flex flex-col items-center justify-center transition-opacity duration-300">
-            <i data-lucide="loader-2" class="animate-spin text-notion-text w-10 h-10 mb-4"></i>
+            <div class="w-10 h-10 mb-4 border-4 border-gray-200 border-t-notion-bluetext rounded-full animate-spin"></div>
             <p class="text-sm font-medium text-gray-500">Sincronizando Campamento...</p>
         </div>
 
         <div id="error-alert" class="hidden absolute top-4 left-4 right-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl z-50 shadow-lg flex items-start gap-3">
-            <i data-lucide="wifi-off" class="w-5 h-5 flex-shrink-0 mt-0.5 text-red-500"></i>
             <div>
                 <strong class="font-bold text-sm">Aviso Importante</strong>
                 <span class="block text-xs mt-1 text-red-600" id="error-msg-text">Revisa tu internet para cargar los últimos datos.</span>
             </div>
-            <button onclick="document.getElementById('error-alert').classList.add('hidden')" class="ml-auto">
-                <i data-lucide="x" class="w-4 h-4 text-red-400"></i>
-            </button>
+            <button onclick="document.getElementById('error-alert').classList.add('hidden')" class="ml-auto font-bold text-lg leading-none">&times;</button>
         </div>
 
         <!-- CABECERA -->
@@ -93,26 +96,29 @@
         <!-- MENÚ INFERIOR -->
         <nav class="absolute bottom-0 w-full bg-white/95 backdrop-blur-md border-t border-gray-100 flex justify-around items-center pt-3 pb-6 px-2 z-20 shadow-[0_-5px_15px_rgba(0,0,0,0.03)]">
             <button onclick="switchTab('tab-dia')" id="nav-tab-dia" class="nav-btn flex flex-col items-center p-2 text-notion-text w-16 transition-colors">
-                <i data-lucide="calendar" class="w-[22px] h-[22px] mb-1.5"></i>
+                <span class="text-xl mb-1">📅</span>
                 <span class="text-[10px] font-bold tracking-wide">Día</span>
             </button>
             <button onclick="switchTab('tab-tareas')" id="nav-tab-tareas" class="nav-btn flex flex-col items-center p-2 text-gray-400 w-16 transition-colors">
-                <i data-lucide="check-square" class="w-[22px] h-[22px] mb-1.5"></i>
+                <span class="text-xl mb-1">✅</span>
                 <span class="text-[10px] font-bold tracking-wide">Tareas</span>
             </button>
             <button onclick="switchTab('tab-chicos')" id="nav-tab-chicos" class="nav-btn flex flex-col items-center p-2 text-gray-400 w-16 transition-colors">
-                <i data-lucide="users" class="w-[22px] h-[22px] mb-1.5"></i>
+                <span class="text-xl mb-1">👥</span>
                 <span class="text-[10px] font-bold tracking-wide">Chicos</span>
             </button>
             <button onclick="switchTab('tab-deporte')" id="nav-tab-deporte" class="nav-btn flex flex-col items-center p-2 text-gray-400 w-16 transition-colors">
-                <i data-lucide="trophy" class="w-[22px] h-[22px] mb-1.5"></i>
+                <span class="text-xl mb-1">🏆</span>
                 <span class="text-[10px] font-bold tracking-wide">Deporte</span>
             </button>
         </nav>
     </div>
 
     <script>
-        try { lucide.createIcons(); } catch(e) {}
+        // Función segura para cargar iconos
+        function renderIcons() {
+            if (window.lucide) { try { lucide.createIcons(); } catch(e){} }
+        }
 
         const URLS = {
             horario: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTpZH_o2xSBmPwbrPKwDnB8OAtyDk7RdCRiQArRsICa_2Iuhc54Qv9NkhE0xG6G1x9Eix3_6e0Wexkd/pub?gid=105303614&single=true&output=csv',
@@ -191,11 +197,424 @@
         function renderDateSelector() {
             const container = document.getElementById('header-date-container');
             container.innerHTML = '';
-            
             if(!appData.horarioConfig || !appData.horarioConfig.daysList) return;
 
             appData.horarioConfig.daysList.forEach(day => {
                 let dayName = "Día";
                 try { 
                     const days = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
-                    dayName = days[new Date(2026, 6, parseInt(day)).getDay()];
+                    dayName = days[new Date(2026, 6, parseInt(day)).getDay()]; 
+                } catch(e){}
+                
+                const isSelected = day === selectedDate;
+                const btn = document.createElement('button');
+                btn.className = `flex flex-col items-center min-w-[3.2rem] py-2 px-1 rounded-xl cursor-pointer transition-all duration-200 border ${isSelected ? 'bg-notion-text text-white border-notion-text shadow-md scale-105' : 'bg-white text-gray-400 border-gray-100 hover:bg-gray-50'}`;
+                btn.onclick = () => selectDay(day);
+                btn.innerHTML = `<span class="text-[9px] uppercase font-bold tracking-wider">${dayName}</span><span class="text-base font-bold">${day}</span>`;
+                container.appendChild(btn);
+            });
+            renderTimeline();
+            renderPartidosHoy();
+            renderAsistenciaDeporte();
+        }
+
+        function selectDay(day) {
+            if(selectedDate === day) return;
+            selectedDate = day;
+            const timeline = document.getElementById('tab-dia');
+            timeline.classList.remove('fade-in'); void timeline.offsetWidth; timeline.classList.add('fade-in');
+            renderDateSelector();
+        }
+
+        function renderTimeline() {
+            const container = document.getElementById('timeline-container');
+            container.innerHTML = '';
+            
+            if(!appData.horarioConfig || !appData.horarioConfig.dateCols) return;
+            let dayRange = appData.horarioConfig.dateCols[selectedDate];
+            if(!dayRange) return container.innerHTML = '<p class="text-sm text-gray-400 mt-4 italic">No hay planes para hoy.</p>';
+
+            let csv = appData.horarioConfig.csv;
+            let coursesRow = appData.horarioConfig.coursesRow;
+
+            let currentTime = new Date();
+            let currentTotalMinutes = currentTime.getHours() * 60 + currentTime.getMinutes();
+            let todayStr = currentTime.getDate().toString();
+            let isToday = (selectedDate === todayStr);
+
+            let eventsByTime = [];
+
+            for(let r = appData.horarioConfig.datesRowIdx + 2; r < csv.length; r++) { 
+                let row = csv[r];
+                if(!row) continue;
+                
+                let timeMatch = row.find(c => c && /^\d{1,2}:\d{2}/.test(c.trim()));
+                let time = timeMatch ? timeMatch.trim() : '';
+
+                if (time) {
+                    let eventMap = {};
+                    let hasEvents = false;
+
+                    for(let c = dayRange.start; c <= dayRange.end; c++) {
+                        let cell = row[c] ? row[c].trim() : '';
+                        let course = coursesRow[c] ? coursesRow[c].trim() : '';
+                        
+                        if (cell && !cell.includes('#REF!') && cell !== time) {
+                            hasEvents = true;
+                            if (!eventMap[cell]) eventMap[cell] = [];
+                            if (course && !eventMap[cell].includes(course)) eventMap[cell].push(course);
+                        }
+                    }
+
+                    if (hasEvents) {
+                        let timeParts = time.split(':');
+                        eventsByTime.push({
+                            time: time,
+                            timeMins: parseInt(timeParts[0]) * 60 + parseInt(timeParts[1]),
+                            eventMap: eventMap
+                        });
+                    }
+                }
+            }
+
+            let activeIdx = -1;
+            if (isToday) {
+                for(let i = 0; i < eventsByTime.length; i++) {
+                    if (currentTotalMinutes >= eventsByTime[i].timeMins) activeIdx = i;
+                }
+            }
+
+            eventsByTime.forEach((block, idx) => {
+                let isActive = (idx === activeIdx);
+                let isLast = (idx === eventsByTime.length - 1);
+                
+                let el = document.createElement('div');
+                el.id = 'timeblock-' + idx;
+                
+                let lineClass = isActive ? "before:bg-notion-bluetext" : "before:bg-gray-200";
+                if (isLast) lineClass = "before:hidden";
+                
+                el.className = `relative pl-6 pb-6 before:absolute before:left-[-1px] before:top-2 before:bottom-[-8px] before:w-[2px] ${lineClass} transition-all`;
+
+                let dotHtml = isActive 
+                    ? `<div class="absolute bg-notion-bluetext ring-4 ring-notion-blue animate-pulse w-3 h-3 -left-[5px] rounded-full mt-1 z-10"></div>`
+                    : `<div class="absolute bg-white border-[2.5px] border-gray-300 w-2.5 h-2.5 -left-[4px] rounded-full mt-1 z-10"></div>`;
+
+                let timeBadge = isActive ? `<span class="ml-2 bg-notion-blue text-notion-bluetext px-1.5 py-0.5 rounded text-[9px] uppercase tracking-wider font-bold">Ahora</span>` : '';
+                let timeColor = isActive ? "text-notion-bluetext font-extrabold" : "text-gray-400 font-bold";
+
+                let textHtml = Object.keys(block.eventMap).map(evName => {
+                    let courses = block.eventMap[evName];
+                    let isSplit = Object.keys(block.eventMap).length > 1; 
+                    
+                    let evLower = evName.toLowerCase();
+                    let bgStyle = 'bg-gray-50 border-gray-200 text-gray-800'; 
+                    
+                    if (evLower.includes('misa') || evLower.includes('oración') || evLower.includes('oracion') || evLower.includes('meditación') || evLower.includes('rosario') || evLower.includes('retiro') || evLower.includes('bendición') || evLower.includes('confesiones') || evLower.includes('examen')) {
+                        bgStyle = 'bg-purple-100 border-purple-200 text-purple-900';
+                    } else if (evLower.includes('desayuno') || evLower.includes('comida') || evLower.includes('cena') || evLower.includes('barbacoa') || evLower.includes('helado')) {
+                        bgStyle = 'bg-orange-100 border-orange-200 text-orange-900';
+                    } else if (evLower.includes('deporte') || evLower.includes('piscina') || evLower.includes('olimpiadas') || evLower.includes('futsal') || evLower.includes('voley') || evLower.includes('padel') || evLower.includes('gymkhana')) {
+                        bgStyle = 'bg-emerald-100 border-emerald-200 text-emerald-900';
+                    } else if (evLower.includes('charla') || evLower.includes('taller') || evLower.includes('oratoria') || evLower.includes('hemiciclo') || evLower.includes('debate') || evLower.includes('sesión') || evLower.includes('personalidad') || evLower.includes('dinamica')) {
+                        bgStyle = 'bg-blue-100 border-blue-200 text-blue-900';
+                    } else if (evLower.includes('chill') || evLower.includes('juegos') || evLower.includes('película') || evLower.includes('show') || evLower.includes('rommel') || evLower.includes('ceporrete') || evLower.includes('viaje')) {
+                        bgStyle = 'bg-indigo-100 border-indigo-200 text-indigo-900';
+                    }
+
+                    let courseBadge = '';
+                    if (isSplit && courses.length > 0) {
+                        courseBadge = `<div class="flex flex-wrap gap-1.5 mb-1.5">${courses.map(c => `<span class="bg-white/80 px-1.5 py-0.5 rounded shadow-sm text-[9px] font-extrabold uppercase tracking-widest">${c}</span>`).join('')}</div>`;
+                    }
+
+                    return `<div class="font-semibold text-[13px] mt-2 rounded-xl px-3.5 py-2.5 shadow-sm leading-snug border ${bgStyle}">${courseBadge}${evName.replace(/\n/g, '<br>')}</div>`;
+                }).join('');
+
+                el.innerHTML = `${dotHtml}<p class="text-[11px] ${timeColor} mb-0.5 tracking-wider flex items-center">${block.time} ${timeBadge}</p><div class="space-y-2 pr-2">${textHtml}</div>`;
+                container.appendChild(el);
+            });
+
+            if (isToday && activeIdx !== -1) {
+                setTimeout(() => {
+                    let activeEl = document.getElementById('timeblock-' + activeIdx);
+                    if(activeEl) activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 400); 
+            }
+        }
+
+        function renderPartidosHoy() {
+            const container = document.getElementById('partidos-hoy-container');
+            container.innerHTML = '';
+            if(!appData.enfrentamientos || !appData.enfrentamientos.data) return;
+
+            let partidosHoy = appData.enfrentamientos.data.filter(m => {
+                let keys = Object.keys(m);
+                let dateKey = keys.find(k => k.toLowerCase().includes('d') || k.toLowerCase().includes('fech') || /^\d{1,2}$/.test(k));
+                if(!dateKey) return false;
+                return (m[dateKey] || '').toString().includes(selectedDate);
+            });
+
+            if(partidosHoy.length > 0) {
+                let html = `<h2 class="text-[12px] font-bold text-notion-bluetext uppercase tracking-wider mb-3 mt-8 flex items-center gap-1.5">🏆 Partidos de Hoy</h2><div class="space-y-3">`;
+                partidosHoy.forEach(p => {
+                    let keys = Object.keys(p);
+                    let val1 = p[keys[1]] || 'Eq 1', val2 = p[keys[2]] || 'Eq 2', meta = keys.length > 3 ? p[keys[3]] : '';
+                    html += `
+                    <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-notion-blue"></div>
+                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 text-center">${meta}</p>
+                        <div class="flex items-center justify-between w-full">
+                            <span class="font-bold text-sm text-center flex-1 leading-tight text-notion-text">${val1}</span>
+                            <span class="text-[10px] font-black text-gray-400 mx-2 bg-gray-50 px-1.5 py-1 rounded">VS</span>
+                            <span class="font-bold text-sm text-center flex-1 leading-tight text-notion-text">${val2}</span>
+                        </div>
+                    </div>`;
+                });
+                container.innerHTML = html + `</div>`;
+            }
+        }
+
+        function switchDeporteSubtab(tab) {
+            ['partidos', 'equipos', 'asistencia'].forEach(t => {
+                document.getElementById('btn-tab-' + t).classList.replace('bg-white', 'transparent') || document.getElementById('btn-tab-' + t).classList.replace('text-notion-text', 'text-gray-500');
+                document.getElementById('btn-tab-' + t).classList.remove('shadow-sm');
+                document.getElementById('deporte-' + t + '-view').classList.add('hidden');
+            });
+
+            const activeBtn = document.getElementById('btn-tab-' + tab);
+            activeBtn.classList.add('bg-white', 'text-notion-text', 'shadow-sm');
+            activeBtn.classList.remove('transparent', 'text-gray-500');
+            
+            const view = document.getElementById('deporte-' + tab + '-view');
+            view.classList.remove('hidden');
+            view.classList.remove('fade-in'); void view.offsetWidth; view.classList.add('fade-in');
+
+            if(tab === 'partidos') renderTodosPartidos();
+            else if(tab === 'equipos') renderEquipos();
+            else if(tab === 'asistencia') renderAsistenciaDeporte();
+        }
+
+        function renderTodosPartidos() {
+            const container = document.getElementById('deporte-partidos-view');
+            let data = appData.enfrentamientos.data;
+            if(!data || data.length === 0) return container.innerHTML = '<p class="text-center text-sm text-gray-400">Sin partidos.</p>';
+            
+            let html = '<div class="space-y-3">';
+            data.forEach(p => {
+                let keys = Object.keys(p);
+                let meta = `${p[keys[0]]||''} ${keys.length > 3 ? '- '+p[keys[3]] : ''}`;
+                html += `
+                <div class="bg-white border border-gray-100 rounded-xl p-4 shadow-sm">
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2 text-center">${meta}</p>
+                    <div class="flex items-center justify-between w-full">
+                        <span class="font-bold text-sm text-center flex-1 leading-tight">${p[keys[1]]}</span>
+                        <span class="text-[10px] font-black text-gray-300 mx-2 bg-gray-50 px-1.5 py-1 rounded">VS</span>
+                        <span class="font-bold text-sm text-center flex-1 leading-tight">${p[keys[2]]}</span>
+                    </div>
+                </div>`;
+            });
+            container.innerHTML = html + '</div>';
+        }
+
+        function renderEquipos() {
+            const container = document.getElementById('deporte-equipos-view');
+            let eq = appData.equipos;
+            if (!eq || eq.data.length === 0) return container.innerHTML = '<p class="text-sm text-gray-400 text-center">Sin equipos.</p>';
+            
+            let isColumnFormat = !eq.headers.some(h => h.toLowerCase().includes('nombre') || h.toLowerCase().includes('jugador'));
+            let html = '';
+
+            if (isColumnFormat) {
+                eq.headers.forEach((h, colIdx) => {
+                    let players = [];
+                    for(let i = eq.hIdx + 1; i < eq.csv.length; i++) {
+                        if(eq.csv[i]){
+                            let cell = eq.csv[i][colIdx];
+                            if(cell && cell.trim() && !cell.includes('#REF!')) players.push(cell.trim());
+                        }
+                    }
+                    if(players.length > 0) {
+                        html += `
+                        <div class="bg-white border border-gray-100 rounded-xl p-4 shadow-sm mb-4">
+                            <h3 class="font-bold text-notion-text mb-3 uppercase text-xs tracking-wider border-b border-gray-100 pb-2 flex items-center gap-2">🛡️ ${h}</h3>
+                            <ul class="space-y-1.5">${players.map(p => `<li class="text-sm text-gray-600 font-medium">${p}</li>`).join('')}</ul>
+                        </div>`;
+                    }
+                });
+            } else {
+                eq.data.forEach(row => {
+                    html += `<div class="bg-white border border-gray-100 rounded-xl p-3 shadow-sm mb-2 text-sm">`;
+                    eq.headers.forEach(h => { if(row[h]) html += `<p><span class="font-bold text-gray-500 text-xs">${h}:</span> ${row[h]}</p>`; });
+                    html += `</div>`;
+                });
+            }
+            container.innerHTML = html;
+        }
+
+        function renderAsistenciaDeporte() {
+            const container = document.getElementById('deporte-asistencia-view');
+            let asis = appData.asistDeporte;
+            if (!asis || asis.data.length === 0) return container.innerHTML = '<p class="text-sm text-gray-400 text-center">Sin datos de asistencia.</p>';
+            
+            let currentDayHeader = asis.headers.find(h => h.includes(selectedDate));
+            let html = `<p class="text-[11px] text-gray-500 text-center mb-4 leading-relaxed bg-notion-gray p-2 rounded-lg border border-gray-200">Mostrando asistencia del día <b>${selectedDate}</b>.<br>Cambia de día en la pestaña "Día" para ver otra fecha.</p><div class="space-y-2">`;
+            
+            asis.data.forEach(row => {
+                let name = row[asis.headers[0]] || 'Desconocido';
+                let isPresent = true; 
+                if(currentDayHeader && row[currentDayHeader]) {
+                     let val = row[currentDayHeader].toLowerCase();
+                     if(val.includes('no') || val.includes('voluntariado') || val.includes('falta')) isPresent = false;
+                }
+                
+                let color = isPresent ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-red-50 text-red-600 border border-red-100';
+                let text = isPresent ? 'Disponible' : (currentDayHeader ? row[currentDayHeader] : 'No disp.');
+                
+                html += `
+                <div class="flex items-center justify-between bg-white border border-gray-100 p-3 rounded-xl shadow-sm">
+                    <span class="font-semibold text-[13px] text-notion-text truncate mr-2">${name}</span>
+                    <span class="${color} text-[9px] font-extrabold px-2 py-1 rounded uppercase tracking-wide truncate max-w-[110px] text-right flex-shrink-0">${text}</span>
+                </div>`;
+            });
+            container.innerHTML = html + '</div>';
+        }
+
+        function renderTareas() {
+            const container = document.getElementById('tareas-list');
+            container.innerHTML = '';
+            if(!appData.todo || appData.todo.length === 0) {
+                container.innerHTML = '<p class="text-sm text-gray-400 text-center mt-10">Sin tareas pendientes.</p>';
+                return;
+            }
+            let keys = Object.keys(appData.todo[0]);
+            appData.todo.forEach(t => {
+                let title = t[keys[0]] || 'Sin título', resp = keys.length > 1 ? t[keys[1]] : '', status = keys.length > 2 ? t[keys[2]] : '';
+                let el = document.createElement('div');
+                el.className = "bg-white p-4 rounded-xl border border-gray-100 shadow-sm mb-3 border-l-4 border-l-notion-orangetext";
+                el.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="font-bold text-[14px] text-notion-text leading-tight">${title}</h3>
+                        ${status ? `<span class="text-[10px] bg-notion-orange/50 text-notion-orangetext px-2 py-0.5 rounded uppercase font-bold whitespace-nowrap ml-2">${status}</span>` : ''}
+                    </div>
+                    ${resp ? `<div class="flex items-center gap-1.5 text-xs font-semibold text-gray-500 mt-2 bg-gray-50 inline-flex px-2 py-1 rounded border border-gray-100">👤 ${resp}</div>` : ''}
+                `;
+                container.appendChild(el);
+            });
+        }
+
+        function renderChicos(filtro = 'Todos') {
+            const container = document.getElementById('chicos-list');
+            container.innerHTML = '';
+            let filtered = appData.asistentes || [];
+            if(filtro !== 'Todos') filtered = filtered.filter(a => {
+                let curso = a['Curso'] || a['curso'] || a[Object.keys(a)[2]] || '';
+                return curso.trim().toLowerCase() === filtro.toLowerCase();
+            });
+            
+            filtered.forEach(c => {
+                let name = c['Nombre'] || c['nombre'] || c[Object.keys(c)[0]] || '';
+                let ape = c['Apellidos'] || c['apellidos'] || c[Object.keys(c)[1]] || '';
+                let curso = c['Curso'] || c['curso'] || c[Object.keys(c)[2]] || '';
+                
+                let isStaff = !curso.toLowerCase().includes('eso');
+                let pillClass = isStaff ? 'bg-purple-100 text-purple-800' : 'bg-emerald-100 text-emerald-800';
+                
+                let el = document.createElement('div');
+                el.className = "flex justify-between items-center bg-white p-3.5 rounded-xl border border-gray-100 shadow-sm mb-2.5";
+                el.innerHTML = `
+                    <div class="truncate mr-3"><p class="font-bold text-[14px] text-notion-text truncate">${name} <span class="font-medium text-gray-500">${ape}</span></p></div>
+                    <span class="${pillClass} text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wide flex-shrink-0">${curso || 'Staff'}</span>
+                `;
+                container.appendChild(el);
+            });
+            
+            const filterContainer = document.getElementById('header-filter-container');
+            filterContainer.innerHTML = '';
+            let cursos = [...new Set((appData.asistentes||[]).map(a => {
+                let c = a['Curso'] || a['curso'] || a[Object.keys(a)[2]] || '';
+                return c.trim();
+            }))].filter(Boolean);
+            
+            ['Todos', ...cursos].forEach(cur => {
+                const btn = document.createElement('button');
+                btn.className = `whitespace-nowrap px-4 py-1.5 rounded-full text-xs font-bold transition-colors ${filtro === cur ? 'bg-notion-text text-white shadow-md' : 'bg-white border border-gray-200 text-gray-500'}`;
+                btn.innerText = cur;
+                btn.onclick = () => renderChicos(cur);
+                filterContainer.appendChild(btn);
+            });
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            const newTab = document.getElementById(tabId);
+            newTab.classList.remove('hidden');
+            
+            newTab.classList.remove('fade-in'); void newTab.offsetWidth; newTab.classList.add('fade-in');
+            
+            document.querySelectorAll('.nav-btn').forEach(el => { el.classList.remove('text-notion-text'); el.classList.add('text-gray-400'); });
+            document.getElementById('nav-' + tabId).classList.remove('text-gray-400');
+            document.getElementById('nav-' + tabId).classList.add('text-notion-text');
+            
+            const titleEl = document.getElementById('header-title');
+            const dateCont = document.getElementById('header-date-container');
+            const filterCont = document.getElementById('header-filter-container');
+            
+            if(tabId === 'tab-dia') { titleEl.innerText = "Plan del Día"; dateCont.classList.remove('hidden'); filterCont.classList.add('hidden'); }
+            else if(tabId === 'tab-tareas') { titleEl.innerText = "Tareas y Encargos"; dateCont.classList.add('hidden'); filterCont.classList.add('hidden'); renderTareas(); }
+            else if(tabId === 'tab-chicos') { titleEl.innerText = "Asistentes"; dateCont.classList.add('hidden'); filterCont.classList.remove('hidden'); renderChicos(); }
+            else if(tabId === 'tab-deporte') { titleEl.innerText = "Deportes"; dateCont.classList.add('hidden'); filterCont.classList.add('hidden'); switchDeporteSubtab('partidos'); }
+        }
+
+        // MOTOR DE ARRANQUE INMEDIATO (Ignora bloqueos de red)
+        function iniciarApp() {
+            const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT')), 10000));
+
+            const fetchPromises = Promise.all([
+                fetch(URLS.horario).then(r => r.ok ? r.text() : Promise.reject('Error horario')),
+                fetch(URLS.asistentes).then(r => r.ok ? r.text() : Promise.reject('Error asistentes')),
+                fetch(URLS.todo).then(r => r.ok ? r.text() : Promise.reject('Error todo')),
+                fetch(URLS.equipos).then(r => r.ok ? r.text() : Promise.reject('Error equipos')),
+                fetch(URLS.enfrentamientos).then(r => r.ok ? r.text() : Promise.reject('Error enfrentamientos')),
+                fetch(URLS.asistDeporte).then(r => r.ok ? r.text() : Promise.reject('Error asistencia deporte'))
+            ]);
+
+            Promise.race([fetchPromises, timeoutPromise])
+            .then(([csvHor, csvAsis, csvTodo, csvEq, csvEnf, csvAsisDep]) => {
+                try {
+                    appData.horarioConfig = processHorarioData(parseCSV(csvHor));
+                    appData.todo = parseGenericTable(parseCSV(csvTodo)).data;
+                    appData.equipos = parseGenericTable(parseCSV(csvEq));
+                    appData.enfrentamientos = parseGenericTable(parseCSV(csvEnf));
+                    appData.asistDeporte = parseGenericTable(parseCSV(csvAsisDep));
+                    appData.asistentes = parseGenericTable(parseCSV(csvAsis)).data;
+                } catch(e) {
+                    console.error(e);
+                    return showError('Error interno al leer las filas del Excel.');
+                }
+
+                if (!appData.horarioConfig.daysList || appData.horarioConfig.daysList.length === 0) {
+                    return showError('No pude encontrar los números de los días (16, 17...) en el horario.');
+                }
+
+                let today = new Date().getDate().toString();
+                selectedDate = appData.horarioConfig.daysList.includes(today) ? today : (appData.horarioConfig.daysList[0] || '16');
+                
+                document.getElementById('loading-screen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loading-screen').classList.add('hidden');
+                    renderDateSelector();
+                    switchTab('tab-dia');
+                    renderIcons();
+                }, 300);
+
+            }).catch(err => {
+                console.error(err);
+                showError('Tardó demasiado o no hay internet. Revisa tu conexión.');
+            });
+        }
+
+        // Ejecutar inmediatamente
+        iniciarApp();
+    </script>
+</body>
+</html>
