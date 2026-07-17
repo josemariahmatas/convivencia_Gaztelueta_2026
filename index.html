@@ -21,7 +21,7 @@
                 extend: {
                     fontFamily: { sans: ['Inter', 'sans-serif'] },
                     colors: {
-                        notion: { text: '#37352F', bg: '#FFFFFF', gray: '#F1F1EF', blue: '#E8F3FF', bluetext: '#0B6E99', orange: '#FADEC9', orangetext: '#D9730D', green: '#DBEDDB', greentext: '#0F7B6C' }
+                        notion: { text: '#2C2D2E', bg: '#FFFFFF', gray: '#F1F1EF', blue: '#E8F3FF', bluetext: '#0B6E99', orange: '#FADEC9', orangetext: '#D9730D', green: '#DBEDDB', greentext: '#0F7B6C' }
                     }
                 }
             }
@@ -30,7 +30,6 @@
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <style>
-        /* El body bloquea el scroll general para que la barra inferior se quede fija */
         body, html { height: 100%; margin: 0; overflow: hidden; -webkit-tap-highlight-color: transparent; background-color: #F7F7F5; }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -40,10 +39,10 @@
 </head>
 <body class="text-notion-text font-sans antialiased">
 
-    <!-- CONTENEDOR PRINCIPAL FIJO A LA PANTALLA -->
+    <!-- CONTENEDOR PRINCIPAL FIJO -->
     <div class="max-w-md mx-auto bg-notion-bg h-[100dvh] relative shadow-2xl flex flex-col overflow-hidden">
 
-        <!-- CARGA -->
+        <!-- PANTALLA DE CARGA -->
         <div id="loading-screen" class="absolute inset-0 bg-white/95 backdrop-blur-sm z-50 flex flex-col items-center justify-center transition-opacity duration-300">
             <div class="w-10 h-10 mb-4 border-4 border-gray-200 border-t-notion-bluetext rounded-full animate-spin"></div>
             <p class="text-sm font-medium text-gray-500">Sincronizando Convivencia...</p>
@@ -52,7 +51,7 @@
         <div id="error-alert" class="hidden absolute top-4 left-4 right-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl z-50 shadow-lg flex items-start gap-3">
             <div>
                 <strong class="font-bold text-sm">Aviso Importante</strong>
-                <span class="block text-xs mt-1 text-red-600" id="error-msg-text">Revisa tu internet para cargar los últimos datos.</span>
+                <span class="block text-xs mt-1 text-red-600" id="error-msg-text">Revisa tu internet para cargar los datos.</span>
             </div>
             <button onclick="document.getElementById('error-alert').classList.add('hidden')" class="ml-auto font-bold text-lg leading-none">&times;</button>
         </div>
@@ -68,7 +67,7 @@
         </header>
 
         <!-- CONTENIDO SCROLLABLE -->
-        <main class="flex-1 overflow-y-auto pb-24 px-6 pt-5 bg-white relative">
+        <main class="flex-1 overflow-y-auto pb-28 px-6 pt-5 bg-white relative">
             
             <div id="tab-dia" class="tab-content fade-in">
                 <div class="ml-2.5 space-y-0" id="timeline-container"></div>
@@ -96,26 +95,26 @@
             </div>
         </main>
 
-        <!-- MENÚ INFERIOR (FIJO AL FONDO DEL CONTENEDOR) -->
-        <nav class="absolute bottom-0 w-full bg-white/95 backdrop-blur-md border-t border-gray-100 flex justify-around items-center pt-3 pb-6 px-1 z-20 shadow-[0_-5px_15px_rgba(0,0,0,0.03)] flex-shrink-0">
-            <button onclick="switchTab('tab-dia')" id="nav-tab-dia" class="nav-btn flex flex-col items-center p-2 text-notion-text w-[20%] transition-colors">
-                <i data-lucide="calendar" class="w-[20px] h-[20px] mb-1.5"></i>
+        <!-- NUEVA BARRA INFERIOR CON COLOR -->
+        <nav class="absolute bottom-0 w-full bg-notion-text rounded-t-[20px] flex justify-around items-center pt-4 pb-7 px-1 z-20 shadow-[0_-10px_30px_rgba(0,0,0,0.2)] flex-shrink-0">
+            <button onclick="switchTab('tab-dia')" id="nav-tab-dia" class="nav-btn flex flex-col items-center p-2 text-white transition-colors w-[20%]">
+                <i data-lucide="calendar" class="w-5 h-5 mb-1.5"></i>
                 <span class="text-[9px] font-bold tracking-wide">Día</span>
             </button>
-            <button onclick="switchTab('tab-voluntariado')" id="nav-tab-voluntariado" class="nav-btn flex flex-col items-center p-2 text-gray-400 w-[20%] transition-colors">
-                <i data-lucide="heart-handshake" class="w-[20px] h-[20px] mb-1.5"></i>
-                <span class="text-[9px] font-bold tracking-wide truncate w-full text-center">Voluntariado</span>
+            <button onclick="switchTab('tab-voluntariado')" id="nav-tab-voluntariado" class="nav-btn flex flex-col items-center p-2 text-gray-400 transition-colors w-[20%]">
+                <i data-lucide="heart-handshake" class="w-5 h-5 mb-1.5"></i>
+                <span class="text-[9px] font-bold tracking-wide truncate w-full text-center">Voluntarios</span>
             </button>
-            <button onclick="switchTab('tab-habitaciones')" id="nav-tab-habitaciones" class="nav-btn flex flex-col items-center p-2 text-gray-400 w-[20%] transition-colors">
-                <i data-lucide="bed-double" class="w-[20px] h-[20px] mb-1.5"></i>
+            <button onclick="switchTab('tab-habitaciones')" id="nav-tab-habitaciones" class="nav-btn flex flex-col items-center p-2 text-gray-400 transition-colors w-[20%]">
+                <i data-lucide="bed-double" class="w-5 h-5 mb-1.5"></i>
                 <span class="text-[9px] font-bold tracking-wide">Habits.</span>
             </button>
-            <button onclick="switchTab('tab-chicos')" id="nav-tab-chicos" class="nav-btn flex flex-col items-center p-2 text-gray-400 w-[20%] transition-colors">
-                <i data-lucide="users" class="w-[20px] h-[20px] mb-1.5"></i>
+            <button onclick="switchTab('tab-chicos')" id="nav-tab-chicos" class="nav-btn flex flex-col items-center p-2 text-gray-400 transition-colors w-[20%]">
+                <i data-lucide="users" class="w-5 h-5 mb-1.5"></i>
                 <span class="text-[9px] font-bold tracking-wide">Chicos</span>
             </button>
-            <button onclick="switchTab('tab-deporte')" id="nav-tab-deporte" class="nav-btn flex flex-col items-center p-2 text-gray-400 w-[20%] transition-colors">
-                <i data-lucide="trophy" class="w-[20px] h-[20px] mb-1.5"></i>
+            <button onclick="switchTab('tab-deporte')" id="nav-tab-deporte" class="nav-btn flex flex-col items-center p-2 text-gray-400 transition-colors w-[20%]">
+                <i data-lucide="trophy" class="w-5 h-5 mb-1.5"></i>
                 <span class="text-[9px] font-bold tracking-wide">Deporte</span>
             </button>
         </nav>
@@ -136,7 +135,6 @@
         const appData = { horarioConfig: null, asistentes: [], equiposConfig: [], enfrentamientosConfig: [], voluntariadoConfig: [], habitacionesConfig: [] };
         let selectedDate = null;
 
-        // -- PARSERS --
         function parseCSV(str) {
             const arr = []; let quote = false; let row = [], col = '';
             for (let c = 0; c < str.length; c++) {
@@ -192,7 +190,7 @@
             return { csv: csvArray, datesRowIdx, dateCols, daysList, coursesRow };
         }
 
-        // NUEVO ESCÁNER EQUIPOS: Solo coge las que empiezan por "EQUIPO "
+        // ESCÁNER ESTRICTO DE EQUIPOS
         function processEquipos(csvArray) {
             if(!csvArray || csvArray.length === 0) return [];
             let equiposList = [];
@@ -204,15 +202,14 @@
                 for(let c = 0; c < row.length; c++) {
                     let cellValue = row[c] ? String(row[c]).trim().toUpperCase() : '';
                     
-                    // Aseguramos que es un encabezado de equipo estricto: "EQUIPO 1", "EQUIPO 2"...
-                    if(cellValue.startsWith('EQUIPO') && /\d/.test(cellValue)) {
+                    // Solo acepta cabeceras que empiecen por "EQUIPO" y un número (ej. "EQUIPO 1")
+                    if(/^EQUIPO\s*\d/.test(cellValue)) {
                         let eqName = row[c].trim();
                         let players = [];
                         
-                        // Leer nombres debajo hasta encontrar hueco grande o el siguiente equipo
                         for(let subR = r + 1; subR < csvArray.length; subR++) {
                             let pCell = csvArray[subR] && csvArray[subR][c] ? String(csvArray[subR][c]).trim() : '';
-                            if (pCell.toUpperCase().startsWith('EQUIPO')) break;
+                            if (/^EQUIPO\s*\d/.test(pCell.toUpperCase())) break;
                             if (pCell !== '' && !pCell.includes('#REF') && pCell.length > 2) {
                                 players.push(pCell);
                             }
@@ -225,41 +222,52 @@
             return equiposList;
         }
 
-        // NUEVO ESCÁNER ENFRENTAMIENTOS: Lee las columnas exactas de tu foto
+        // BUSCADOR AUTOMÁTICO DE COLUMNAS PARA PARTIDOS
         function processEnfrentamientos(csvArray) {
-            if(!csvArray || csvArray.length === 0) return [];
             let partidos = [];
+            if(!csvArray || csvArray.length === 0) return partidos;
+            
+            let colDia = -1;
+            let colJornada = -1;
             let currentDay = null;
-            let currentSportsRow = null; 
+            let currentSportsRow = null;
 
             for(let r = 0; r < csvArray.length; r++) {
                 let row = csvArray[r];
                 if(!row || !Array.isArray(row)) continue;
 
-                let dayCell = row[0] ? String(row[0]).trim() : '';
-                let horaCell = row[1] ? String(row[1]).trim() : '';
-
-                if(/^\d{1,2}$/.test(dayCell)) currentDay = dayCell;
+                // Buscar la palabra "Deporte" para calibrar las columnas
+                let jIdx = row.findIndex(c => c && String(c).trim().toUpperCase() === 'DEPORTE');
                 
-                // Si la jornada dice "Deporte", guardamos la fila porque tiene los nombres de los deportes (F7, Basket, etc)
-                if(horaCell.toUpperCase() === 'DEPORTE') {
+                if (jIdx !== -1) {
+                    colJornada = jIdx;
+                    colDia = jIdx > 0 ? jIdx - 1 : 0; // El Día suele estar justo a la izquierda de la jornada
                     currentSportsRow = [...row];
-                    continue; 
+                    
+                    let maybeDay = row[colDia] ? String(row[colDia]).trim() : '';
+                    if (/^\d{1,2}$/.test(maybeDay)) currentDay = maybeDay;
+                    continue;
                 }
 
-                // Si es una fila con la hora (ej 12:30) y estamos en un día
-                if(horaCell.includes(':') && currentDay) {
-                    for(let c = 2; c < row.length; c++) {
-                        let matchCell = row[c] ? String(row[c]).trim() : '';
-                        if(matchCell.toLowerCase().includes('vs')) {
-                            let parts = matchCell.toLowerCase().split('vs');
-                            let eq1 = parts[0].trim().toUpperCase();
-                            let eq2 = parts[1].trim().toUpperCase();
-                            
-                            // El nombre del deporte es la cabecera correspondiente
-                            let sportName = (currentSportsRow && currentSportsRow[c]) ? String(currentSportsRow[c]).trim() : 'Deporte';
-                            
-                            partidos.push({ day: currentDay, time: horaCell, sport: sportName, eq1: eq1, eq2: eq2 });
+                // Si ya sabemos dónde están las columnas, leemos los partidos
+                if (colJornada !== -1) {
+                    let dayCell = row[colDia] ? String(row[colDia]).trim() : '';
+                    let horaCell = row[colJornada] ? String(row[colJornada]).trim() : '';
+
+                    if(/^\d{1,2}$/.test(dayCell)) currentDay = dayCell;
+
+                    if(horaCell.includes(':') && currentDay) {
+                        for(let c = colJornada + 1; c < row.length; c++) {
+                            let matchCell = row[c] ? String(row[c]).trim() : '';
+                            if(matchCell.toLowerCase().includes('vs')) {
+                                let parts = matchCell.toLowerCase().split('vs');
+                                let eq1 = parts[0].trim().toUpperCase();
+                                let eq2 = parts[1].trim().toUpperCase();
+                                
+                                let sportName = (currentSportsRow && currentSportsRow[c]) ? String(currentSportsRow[c]).trim() : 'Deporte';
+                                
+                                partidos.push({ day: currentDay, time: horaCell, sport: sportName, eq1: eq1, eq2: eq2 });
+                            }
                         }
                     }
                 }
@@ -267,7 +275,7 @@
             return partidos;
         }
 
-        // NUEVO ESCÁNER VOLUNTARIADO
+        // ESCÁNER VOLUNTARIADO
         function processVoluntariado(csvArray) {
             let vols = [];
             if (!csvArray || csvArray.length === 0) return vols;
@@ -280,11 +288,10 @@
                 for(let r = 0; r < csvArray.length; r++) {
                     let cell = csvArray[r] && csvArray[r][c] ? String(csvArray[r][c]).trim() : '';
                     if (!cell || cell === '') {
-                        currentGroup = null; // Un hueco rompe el grupo actual
+                        currentGroup = null;
                         continue;
                     }
                     
-                    // Detectar cabecera de día: ej. "VIERNES 17"
                     let dayMatch = cell.match(/^(LUNES|MARTES|MI[EÉ]RCOLES|JUEVES|VIERNES|S[AÁ]BADO|DOMINGO)\s+(\d{1,2})$/i);
                     if (dayMatch) {
                         currentDay = dayMatch[2];
@@ -292,22 +299,20 @@
                         continue;
                     }
                     
-                    // Si ya estamos en un día, lo siguiente será un Grupo, y luego los Chavales
                     if (currentDay) {
                         if (!currentGroup) {
-                            currentGroup = cell; // Cabecera del grupo (Ej. RAFAELA MARIA)
+                            currentGroup = cell;
                             vols.push({ day: currentDay, group: currentGroup, kids: [] });
                         } else {
-                            vols[vols.length - 1].kids.push(cell); // Añadir chaval
+                            vols[vols.length - 1].kids.push(cell);
                         }
                     }
                 }
             }
-            // Limpiar posibles cabeceras falsas (grupos sin chicos)
             return vols.filter(v => v.kids.length > 0);
         }
 
-        // NUEVO ESCÁNER HABITACIONES
+        // ESCÁNER HABITACIONES
         function processHabitaciones(csvArray) {
             let rooms = [];
             if (!csvArray || csvArray.length === 0) return rooms;
@@ -315,7 +320,6 @@
             
             for(let c = 0; c < maxCols; c++) {
                 let currentRoom = null;
-                
                 for(let r = 0; r < csvArray.length; r++) {
                     let cell = csvArray[r] && csvArray[r][c] ? String(csvArray[r][c]).trim() : '';
                     if (!cell || cell.toLowerCase() === 'habitaciones') {
@@ -324,7 +328,6 @@
                     }
                     
                     let lower = cell.toLowerCase();
-                    // Ignorar habitaciones de staff y notas sueltas
                     if (lower.includes('escalera') || lower.includes('despacho') || lower.includes('mayores') || lower.includes('chalet') || lower.includes('hasta el')) {
                         currentRoom = null;
                         continue;
@@ -334,7 +337,6 @@
                         currentRoom = cell;
                         rooms.push({ name: currentRoom, kids: [] });
                     } else {
-                        // Ignorar celdas que son solo números
                         if (/^\d+$/.test(cell)) continue;
                         rooms[rooms.length - 1].kids.push(cell);
                     }
@@ -349,7 +351,7 @@
             document.getElementById('error-alert').classList.remove('hidden');
         }
 
-        // -- NAVEGACIÓN Y RENDERIZADO VISUAL --
+        // -- VISUAL Y UI --
         function renderDateSelector() {
             const container = document.getElementById('header-date-container');
             container.innerHTML = '';
@@ -378,7 +380,6 @@
             renderDateSelector();
         }
 
-        // TIMELINE: INTEGRA PARTIDOS Y VOLUNTARIADO
         function renderTimeline() {
             const container = document.getElementById('timeline-container');
             container.innerHTML = '';
@@ -487,13 +488,12 @@
                     return `<div class="font-semibold text-[13px] mt-2 rounded-xl px-3.5 py-2.5 shadow-sm leading-snug border ${bgStyle}">${courseBadge}${evName.replace(/\n/g, '<br>')}</div>`;
                 }).join('');
 
-                // INCRUSTACIONES
                 let extrasIncrustados = '';
                 
                 if (isDeporteTime && partidosHoy.length > 0) {
                     extrasIncrustados += `
                     <div class="mt-2.5 bg-emerald-50/80 rounded-xl p-3 border border-emerald-100/60">
-                        <h4 class="text-[10px] font-extrabold text-emerald-700 uppercase tracking-wider mb-2 flex items-center gap-1"><i data-lucide="trophy" class="w-3 h-3"></i> Cuadrante</h4>
+                        <h4 class="text-[10px] font-extrabold text-emerald-700 uppercase tracking-wider mb-2 flex items-center gap-1"><i data-lucide="trophy" class="w-3 h-3"></i> Cuadrante de Hoy</h4>
                         <div class="space-y-2">
                             ${partidosHoy.map(p => `
                                 <div class="bg-white border border-emerald-100/50 rounded-lg p-2 shadow-sm">
@@ -516,7 +516,7 @@
                 if (isVoluntariadoTime && voluntariadoHoy.length > 0) {
                     extrasIncrustados += `
                     <div class="mt-2.5 bg-rose-50/80 rounded-xl p-3 border border-rose-100/60">
-                        <h4 class="text-[10px] font-extrabold text-rose-700 uppercase tracking-wider mb-2 flex items-center gap-1"><i data-lucide="heart-handshake" class="w-3 h-3"></i> Grupos de Voluntariado</h4>
+                        <h4 class="text-[10px] font-extrabold text-rose-700 uppercase tracking-wider mb-2 flex items-center gap-1"><i data-lucide="heart-handshake" class="w-3 h-3"></i> Grupos asignados</h4>
                         <div class="space-y-2">
                             ${voluntariadoHoy.map(v => `
                                 <div class="bg-white border border-rose-100/50 rounded-lg p-2.5 shadow-sm">
@@ -542,7 +542,6 @@
             }
         }
 
-        // TABS VOLUNTARIADO Y HABITACIONES
         function renderVoluntariado() {
             const container = document.getElementById('voluntariado-list-view');
             container.innerHTML = '';
@@ -584,7 +583,6 @@
             container.innerHTML = html;
         }
 
-        // TABS DEPORTE
         function switchDeporteSubtab(tab) {
             ['partidos', 'equipos'].forEach(t => {
                 let btn = document.getElementById('btn-tab-' + t);
@@ -609,7 +607,7 @@
         function renderTodosPartidos() {
             const container = document.getElementById('deporte-partidos-view');
             let data = appData.enfrentamientosConfig;
-            if(!data || data.length === 0) return container.innerHTML = '<p class="text-center text-sm text-gray-400 mt-4">Sin partidos.</p>';
+            if(!data || data.length === 0) return container.innerHTML = '<p class="text-center text-sm text-gray-400 mt-4">Sin partidos programados.</p>';
             
             let daysObj = {};
             data.forEach(p => {
@@ -660,18 +658,16 @@
             container.innerHTML = html + '</div>';
         }
 
-        // CHICOS: FILTRO DE STAFF
         function renderChicos(filtro = 'Todos') {
             const container = document.getElementById('chicos-list');
             container.innerHTML = '';
             let filtered = appData.asistentes || [];
             
-            // FILTRO ESTRICTO: Solo gente de la ESO. Si no es ESO o está vacío, desaparece de la app.
             filtered = filtered.filter(a => {
                 let name = a['Nombre'] || a['nombre'] || a[Object.keys(a)[0]] || '';
                 let curso = a['Curso'] || a['curso'] || a[Object.keys(a)[2]] || '';
                 if(!name.trim()) return false;
-                if(!String(curso).toLowerCase().includes('eso')) return false; // Borra staff
+                if(!String(curso).toLowerCase().includes('eso')) return false;
                 return true;
             });
 
@@ -694,13 +690,12 @@
                 container.appendChild(el);
             });
             
-            // Píldoras de cursos (solo ESO)
             const filterContainer = document.getElementById('header-filter-container');
             filterContainer.innerHTML = '';
             let cursos = [...new Set((appData.asistentes||[]).map(a => {
                 let c = a['Curso'] || a['curso'] || a[Object.keys(a)[2]] || '';
                 return String(c).trim();
-            }))].filter(c => c.toLowerCase().includes('eso')); // Solo ESO
+            }))].filter(c => c.toLowerCase().includes('eso'));
             
             ['Todos', ...cursos].forEach(cur => {
                 const btn = document.createElement('button');
@@ -711,16 +706,17 @@
             });
         }
 
-        // TABS GENERALES
+        // TABS GLOBALES CON COLOR DE BARRA INFERIOR
         function switchTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
             const newTab = document.getElementById(tabId);
             newTab.classList.remove('hidden');
             newTab.classList.remove('fade-in'); void newTab.offsetWidth; newTab.classList.add('fade-in');
             
-            document.querySelectorAll('.nav-btn').forEach(el => { el.classList.remove('text-notion-text'); el.classList.add('text-gray-400'); });
+            // Colores oscuros para la barra inferior
+            document.querySelectorAll('.nav-btn').forEach(el => { el.classList.remove('text-white'); el.classList.add('text-gray-400'); });
             document.getElementById('nav-' + tabId).classList.remove('text-gray-400');
-            document.getElementById('nav-' + tabId).classList.add('text-notion-text');
+            document.getElementById('nav-' + tabId).classList.add('text-white');
             
             const titleEl = document.getElementById('header-title');
             const dateCont = document.getElementById('header-date-container');
@@ -733,7 +729,7 @@
             else if(tabId === 'tab-deporte') { titleEl.innerText = "Deportes"; dateCont.classList.add('hidden'); filterCont.classList.add('hidden'); switchDeporteSubtab('partidos'); }
         }
 
-        // ARRANQUE BLINDADO
+        // INICIO
         function iniciarApp() {
             const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT_CONEXION')), 15000));
 
