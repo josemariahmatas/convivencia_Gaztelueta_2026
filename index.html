@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     
-    <!-- ANTI-CACHÉ -->
+    <!-- ANTI-CACHÉ EXTREMO -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     
-    <title>GZ Camp 2026</title>
+    <title>Convivencia GZ 2026</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,7 +30,8 @@
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <style>
-        body { -webkit-tap-highlight-color: transparent; background-color: #F7F7F5; overscroll-behavior-y: none; }
+        /* El body bloquea el scroll general para que la barra inferior se quede fija */
+        body, html { height: 100%; margin: 0; overflow: hidden; -webkit-tap-highlight-color: transparent; background-color: #F7F7F5; }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         .fade-in { animation: fadeIn 0.35s ease-out forwards; }
@@ -39,12 +40,13 @@
 </head>
 <body class="text-notion-text font-sans antialiased">
 
-    <div class="max-w-md mx-auto bg-notion-bg min-h-[100dvh] relative shadow-2xl flex flex-col overflow-hidden">
+    <!-- CONTENEDOR PRINCIPAL FIJO A LA PANTALLA -->
+    <div class="max-w-md mx-auto bg-notion-bg h-[100dvh] relative shadow-2xl flex flex-col overflow-hidden">
 
         <!-- CARGA -->
         <div id="loading-screen" class="absolute inset-0 bg-white/95 backdrop-blur-sm z-50 flex flex-col items-center justify-center transition-opacity duration-300">
             <div class="w-10 h-10 mb-4 border-4 border-gray-200 border-t-notion-bluetext rounded-full animate-spin"></div>
-            <p class="text-sm font-medium text-gray-500">Sincronizando Campamento...</p>
+            <p class="text-sm font-medium text-gray-500">Sincronizando Convivencia...</p>
         </div>
 
         <div id="error-alert" class="hidden absolute top-4 left-4 right-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl z-50 shadow-lg flex items-start gap-3">
@@ -56,7 +58,7 @@
         </div>
 
         <!-- CABECERA -->
-        <header class="px-6 pt-10 pb-2 bg-notion-bg sticky top-0 z-10 border-b border-gray-100 shadow-sm">
+        <header class="px-6 pt-10 pb-2 bg-notion-bg sticky top-0 z-10 border-b border-gray-100 shadow-sm flex-shrink-0">
             <div class="mb-4">
                 <p class="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-1">Gaztelueta 2026</p>
                 <h1 class="text-2xl font-extrabold text-notion-text flex items-center gap-2" id="header-title">Plan del Día</h1>
@@ -65,15 +67,19 @@
             <div class="hidden flex gap-2 overflow-x-auto hide-scrollbar pb-3" id="header-filter-container"></div>
         </header>
 
-        <!-- CONTENIDO -->
+        <!-- CONTENIDO SCROLLABLE -->
         <main class="flex-1 overflow-y-auto pb-24 px-6 pt-5 bg-white relative">
             
             <div id="tab-dia" class="tab-content fade-in">
                 <div class="ml-2.5 space-y-0" id="timeline-container"></div>
             </div>
 
-            <div id="tab-tareas" class="tab-content hidden fade-in">
-                <div id="tareas-list"></div>
+            <div id="tab-voluntariado" class="tab-content hidden fade-in">
+                <div id="voluntariado-list-view"></div>
+            </div>
+
+            <div id="tab-habitaciones" class="tab-content hidden fade-in">
+                <div id="habitaciones-list-view" class="grid grid-cols-1 gap-3"></div>
             </div>
 
             <div id="tab-chicos" class="tab-content hidden fade-in">
@@ -90,37 +96,44 @@
             </div>
         </main>
 
-        <!-- MENÚ INFERIOR -->
-        <nav class="absolute bottom-0 w-full bg-white/95 backdrop-blur-md border-t border-gray-100 flex justify-around items-center pt-3 pb-6 px-2 z-20 shadow-[0_-5px_15px_rgba(0,0,0,0.03)]">
-            <button onclick="switchTab('tab-dia')" id="nav-tab-dia" class="nav-btn flex flex-col items-center p-2 text-notion-text w-16 transition-colors">
-                <span class="text-xl mb-1">📅</span>
-                <span class="text-[10px] font-bold tracking-wide">Día</span>
+        <!-- MENÚ INFERIOR (FIJO AL FONDO DEL CONTENEDOR) -->
+        <nav class="absolute bottom-0 w-full bg-white/95 backdrop-blur-md border-t border-gray-100 flex justify-around items-center pt-3 pb-6 px-1 z-20 shadow-[0_-5px_15px_rgba(0,0,0,0.03)] flex-shrink-0">
+            <button onclick="switchTab('tab-dia')" id="nav-tab-dia" class="nav-btn flex flex-col items-center p-2 text-notion-text w-[20%] transition-colors">
+                <i data-lucide="calendar" class="w-[20px] h-[20px] mb-1.5"></i>
+                <span class="text-[9px] font-bold tracking-wide">Día</span>
             </button>
-            <button onclick="switchTab('tab-tareas')" id="nav-tab-tareas" class="nav-btn flex flex-col items-center p-2 text-gray-400 w-16 transition-colors">
-                <span class="text-xl mb-1">✅</span>
-                <span class="text-[10px] font-bold tracking-wide">Tareas</span>
+            <button onclick="switchTab('tab-voluntariado')" id="nav-tab-voluntariado" class="nav-btn flex flex-col items-center p-2 text-gray-400 w-[20%] transition-colors">
+                <i data-lucide="heart-handshake" class="w-[20px] h-[20px] mb-1.5"></i>
+                <span class="text-[9px] font-bold tracking-wide truncate w-full text-center">Voluntariado</span>
             </button>
-            <button onclick="switchTab('tab-chicos')" id="nav-tab-chicos" class="nav-btn flex flex-col items-center p-2 text-gray-400 w-16 transition-colors">
-                <span class="text-xl mb-1">👥</span>
-                <span class="text-[10px] font-bold tracking-wide">Chicos</span>
+            <button onclick="switchTab('tab-habitaciones')" id="nav-tab-habitaciones" class="nav-btn flex flex-col items-center p-2 text-gray-400 w-[20%] transition-colors">
+                <i data-lucide="bed-double" class="w-[20px] h-[20px] mb-1.5"></i>
+                <span class="text-[9px] font-bold tracking-wide">Habits.</span>
             </button>
-            <button onclick="switchTab('tab-deporte')" id="nav-tab-deporte" class="nav-btn flex flex-col items-center p-2 text-gray-400 w-16 transition-colors">
-                <span class="text-xl mb-1">🏆</span>
-                <span class="text-[10px] font-bold tracking-wide">Deporte</span>
+            <button onclick="switchTab('tab-chicos')" id="nav-tab-chicos" class="nav-btn flex flex-col items-center p-2 text-gray-400 w-[20%] transition-colors">
+                <i data-lucide="users" class="w-[20px] h-[20px] mb-1.5"></i>
+                <span class="text-[9px] font-bold tracking-wide">Chicos</span>
+            </button>
+            <button onclick="switchTab('tab-deporte')" id="nav-tab-deporte" class="nav-btn flex flex-col items-center p-2 text-gray-400 w-[20%] transition-colors">
+                <i data-lucide="trophy" class="w-[20px] h-[20px] mb-1.5"></i>
+                <span class="text-[9px] font-bold tracking-wide">Deporte</span>
             </button>
         </nav>
     </div>
 
     <script>
+        function renderIcons() { if (window.lucide) { try { lucide.createIcons(); } catch(e){} } }
+
         const URLS = {
             horario: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTpZH_o2xSBmPwbrPKwDnB8OAtyDk7RdCRiQArRsICa_2Iuhc54Qv9NkhE0xG6G1x9Eix3_6e0Wexkd/pub?gid=105303614&single=true&output=csv',
             asistentes: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTpZH_o2xSBmPwbrPKwDnB8OAtyDk7RdCRiQArRsICa_2Iuhc54Qv9NkhE0xG6G1x9Eix3_6e0Wexkd/pub?gid=1000024898&single=true&output=csv',
-            todo: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTpZH_o2xSBmPwbrPKwDnB8OAtyDk7RdCRiQArRsICa_2Iuhc54Qv9NkhE0xG6G1x9Eix3_6e0Wexkd/pub?gid=146426802&single=true&output=csv',
             equipos: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTpZH_o2xSBmPwbrPKwDnB8OAtyDk7RdCRiQArRsICa_2Iuhc54Qv9NkhE0xG6G1x9Eix3_6e0Wexkd/pub?gid=1959663951&single=true&output=csv',
-            enfrentamientos: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTpZH_o2xSBmPwbrPKwDnB8OAtyDk7RdCRiQArRsICa_2Iuhc54Qv9NkhE0xG6G1x9Eix3_6e0Wexkd/pub?gid=546465135&single=true&output=csv'
+            enfrentamientos: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTpZH_o2xSBmPwbrPKwDnB8OAtyDk7RdCRiQArRsICa_2Iuhc54Qv9NkhE0xG6G1x9Eix3_6e0Wexkd/pub?gid=546465135&single=true&output=csv',
+            voluntariado: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTpZH_o2xSBmPwbrPKwDnB8OAtyDk7RdCRiQArRsICa_2Iuhc54Qv9NkhE0xG6G1x9Eix3_6e0Wexkd/pub?gid=541746325&single=true&output=csv',
+            habitaciones: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTpZH_o2xSBmPwbrPKwDnB8OAtyDk7RdCRiQArRsICa_2Iuhc54Qv9NkhE0xG6G1x9Eix3_6e0Wexkd/pub?gid=1263642775&single=true&output=csv'
         };
 
-        const appData = { horarioConfig: null, asistentes: [], todo: [], equiposConfig: [], enfrentamientosConfig: [] };
+        const appData = { horarioConfig: null, asistentes: [], equiposConfig: [], enfrentamientosConfig: [], voluntariadoConfig: [], habitacionesConfig: [] };
         let selectedDate = null;
 
         // -- PARSERS --
@@ -142,15 +155,15 @@
 
         function parseGenericTable(csvArray) {
             if(!csvArray || csvArray.length === 0) return { headers: [], data: [], csv: [], hIdx: -1 };
-            let hIdx = csvArray.findIndex(r => r && r.some(c => c && c.trim() !== ''));
+            let hIdx = csvArray.findIndex(r => r && r.some(c => c && String(c).trim() !== ''));
             if (hIdx === -1) return { headers: [], data: [], csv: csvArray, hIdx: -1 };
-            let headers = csvArray[hIdx].map(h => h ? h.trim() : '');
+            let headers = csvArray[hIdx].map(h => h ? String(h).trim() : '');
             let data = [];
             for(let i = hIdx + 1; i < csvArray.length; i++) {
                 let r = csvArray[i];
-                if(!r || r.every(c => !c || c.trim() === '')) continue;
+                if(!r || r.every(c => !c || String(c).trim() === '')) continue;
                 let t = {};
-                headers.forEach((h, idx) => { if(h) t[h] = r[idx] ? r[idx].trim() : ''; });
+                headers.forEach((h, idx) => { if(h) t[h] = r[idx] ? String(r[idx]).trim() : ''; });
                 data.push(t);
             }
             return { headers, data, csv: csvArray, hIdx };
@@ -159,7 +172,7 @@
         function processHorarioData(csvArray) {
             if(!csvArray || csvArray.length === 0) return { csv: [], datesRowIdx: -1, dateCols: {}, daysList: [], coursesRow: [] };
             
-            let datesRowIdx = csvArray.findIndex(r => r && r.filter(c => c && /^\d{1,2}$/.test(c.trim())).length >= 3);
+            let datesRowIdx = csvArray.findIndex(r => r && r.filter(c => c && /^\d{1,2}$/.test(String(c).trim())).length >= 3);
             let dateCols = {}; let daysList = []; let coursesRow = [];
             
             if (datesRowIdx !== -1) {
@@ -167,7 +180,7 @@
                 coursesRow = csvArray[datesRowIdx + 1] || []; 
                 let currentDay = null;
                 for(let i = 0; i < row.length; i++) {
-                    let val = row[i] ? row[i].trim() : '';
+                    let val = row[i] ? String(row[i]).trim() : '';
                     if(/^\d{1,2}$/.test(val)) {
                         currentDay = val; dateCols[currentDay] = { start: i, end: i };
                         if(!daysList.includes(currentDay)) daysList.push(currentDay);
@@ -179,12 +192,11 @@
             return { csv: csvArray, datesRowIdx, dateCols, daysList, coursesRow };
         }
 
-        // ESCÁNER QUIRÚRGICO DE EQUIPOS (Basado en tu imagen)
+        // NUEVO ESCÁNER EQUIPOS: Solo coge las que empiezan por "EQUIPO "
         function processEquipos(csvArray) {
             if(!csvArray || csvArray.length === 0) return [];
             let equiposList = [];
             
-            // Recorremos todas las filas buscando la palabra "EQUIPO"
             for(let r = 0; r < csvArray.length; r++) {
                 let row = csvArray[r];
                 if(!row) continue;
@@ -192,78 +204,143 @@
                 for(let c = 0; c < row.length; c++) {
                     let cellValue = row[c] ? String(row[c]).trim().toUpperCase() : '';
                     
-                    // Si la celda contiene EQUIPO (Ej: EQUIPO 1 - A)
-                    if(cellValue.includes('EQUIPO')) {
+                    // Aseguramos que es un encabezado de equipo estricto: "EQUIPO 1", "EQUIPO 2"...
+                    if(cellValue.startsWith('EQUIPO') && /\d/.test(cellValue)) {
                         let eqName = row[c].trim();
                         let players = [];
                         
-                        // Bajamos por esa columna para sacar los jugadores (paramos si hay hueco u otro equipo)
+                        // Leer nombres debajo hasta encontrar hueco grande o el siguiente equipo
                         for(let subR = r + 1; subR < csvArray.length; subR++) {
-                            let pCell = csvArray[subR][c] ? String(csvArray[subR][c]).trim() : '';
-                            if (pCell.toUpperCase().includes('EQUIPO')) break; // Termina este bloque
-                            if (pCell !== '' && !pCell.includes('#REF')) {
+                            let pCell = csvArray[subR] && csvArray[subR][c] ? String(csvArray[subR][c]).trim() : '';
+                            if (pCell.toUpperCase().startsWith('EQUIPO')) break;
+                            if (pCell !== '' && !pCell.includes('#REF') && pCell.length > 2) {
                                 players.push(pCell);
                             }
                         }
                         
-                        if(players.length > 0) {
-                            equiposList.push({ name: eqName, players: players });
-                        }
+                        if(players.length > 0) equiposList.push({ name: eqName, players: players });
                     }
                 }
             }
             return equiposList;
         }
 
-        // ESCÁNER QUIRÚRGICO DE ENFRENTAMIENTOS (Basado en tu imagen)
+        // NUEVO ESCÁNER ENFRENTAMIENTOS: Lee las columnas exactas de tu foto
         function processEnfrentamientos(csvArray) {
             if(!csvArray || csvArray.length === 0) return [];
             let partidos = [];
             let currentDay = null;
-            let currentSportsRow = null; // Fila donde pone "F7, Volley, Basket"
+            let currentSportsRow = null; 
 
             for(let r = 0; r < csvArray.length; r++) {
                 let row = csvArray[r];
                 if(!row || !Array.isArray(row)) continue;
 
-                // Columna 0 es Día, Col 1 es Jornada/Hora
                 let dayCell = row[0] ? String(row[0]).trim() : '';
                 let horaCell = row[1] ? String(row[1]).trim() : '';
 
                 if(/^\d{1,2}$/.test(dayCell)) currentDay = dayCell;
                 
-                // Si la fila es "Deporte", significa que las siguientes celdas tienen los nombres del deporte
+                // Si la jornada dice "Deporte", guardamos la fila porque tiene los nombres de los deportes (F7, Basket, etc)
                 if(horaCell.toUpperCase() === 'DEPORTE') {
                     currentSportsRow = [...row];
-                    continue; // Pasamos a la siguiente fila donde están las horas
+                    continue; 
                 }
 
-                // Si es una fila de hora (Ej: 12:30, 13:00) y hay partidos ("vs")
+                // Si es una fila con la hora (ej 12:30) y estamos en un día
                 if(horaCell.includes(':') && currentDay) {
                     for(let c = 2; c < row.length; c++) {
                         let matchCell = row[c] ? String(row[c]).trim() : '';
-                        
                         if(matchCell.toLowerCase().includes('vs')) {
-                            // Separar equipos por el 'vs'
                             let parts = matchCell.toLowerCase().split('vs');
                             let eq1 = parts[0].trim().toUpperCase();
                             let eq2 = parts[1].trim().toUpperCase();
                             
-                            // Sacamos el deporte de la cabecera correspondiente
+                            // El nombre del deporte es la cabecera correspondiente
                             let sportName = (currentSportsRow && currentSportsRow[c]) ? String(currentSportsRow[c]).trim() : 'Deporte';
                             
-                            partidos.push({
-                                day: currentDay,
-                                time: horaCell,
-                                sport: sportName,
-                                eq1: eq1,
-                                eq2: eq2
-                            });
+                            partidos.push({ day: currentDay, time: horaCell, sport: sportName, eq1: eq1, eq2: eq2 });
                         }
                     }
                 }
             }
             return partidos;
+        }
+
+        // NUEVO ESCÁNER VOLUNTARIADO
+        function processVoluntariado(csvArray) {
+            let vols = [];
+            if (!csvArray || csvArray.length === 0) return vols;
+            let maxCols = Math.max(...csvArray.map(r => r ? r.length : 0));
+            
+            for(let c = 0; c < maxCols; c++) {
+                let currentDay = null;
+                let currentGroup = null;
+                
+                for(let r = 0; r < csvArray.length; r++) {
+                    let cell = csvArray[r] && csvArray[r][c] ? String(csvArray[r][c]).trim() : '';
+                    if (!cell || cell === '') {
+                        currentGroup = null; // Un hueco rompe el grupo actual
+                        continue;
+                    }
+                    
+                    // Detectar cabecera de día: ej. "VIERNES 17"
+                    let dayMatch = cell.match(/^(LUNES|MARTES|MI[EÉ]RCOLES|JUEVES|VIERNES|S[AÁ]BADO|DOMINGO)\s+(\d{1,2})$/i);
+                    if (dayMatch) {
+                        currentDay = dayMatch[2];
+                        currentGroup = null;
+                        continue;
+                    }
+                    
+                    // Si ya estamos en un día, lo siguiente será un Grupo, y luego los Chavales
+                    if (currentDay) {
+                        if (!currentGroup) {
+                            currentGroup = cell; // Cabecera del grupo (Ej. RAFAELA MARIA)
+                            vols.push({ day: currentDay, group: currentGroup, kids: [] });
+                        } else {
+                            vols[vols.length - 1].kids.push(cell); // Añadir chaval
+                        }
+                    }
+                }
+            }
+            // Limpiar posibles cabeceras falsas (grupos sin chicos)
+            return vols.filter(v => v.kids.length > 0);
+        }
+
+        // NUEVO ESCÁNER HABITACIONES
+        function processHabitaciones(csvArray) {
+            let rooms = [];
+            if (!csvArray || csvArray.length === 0) return rooms;
+            let maxCols = Math.max(...csvArray.map(r => r ? r.length : 0));
+            
+            for(let c = 0; c < maxCols; c++) {
+                let currentRoom = null;
+                
+                for(let r = 0; r < csvArray.length; r++) {
+                    let cell = csvArray[r] && csvArray[r][c] ? String(csvArray[r][c]).trim() : '';
+                    if (!cell || cell.toLowerCase() === 'habitaciones') {
+                        currentRoom = null;
+                        continue;
+                    }
+                    
+                    let lower = cell.toLowerCase();
+                    // Ignorar habitaciones de staff y notas sueltas
+                    if (lower.includes('escalera') || lower.includes('despacho') || lower.includes('mayores') || lower.includes('chalet') || lower.includes('hasta el')) {
+                        currentRoom = null;
+                        continue;
+                    }
+                    
+                    if (!currentRoom) {
+                        currentRoom = cell;
+                        rooms.push({ name: currentRoom, kids: [] });
+                    } else {
+                        // Ignorar celdas que son solo números
+                        if (/^\d+$/.test(cell)) continue;
+                        rooms[rooms.length - 1].kids.push(cell);
+                    }
+                }
+            }
+            return rooms.filter(r => r.kids.length >= 3);
         }
 
         function showError(msg) {
@@ -272,7 +349,7 @@
             document.getElementById('error-alert').classList.remove('hidden');
         }
 
-        // -- RENDERIZADO VISUAL --
+        // -- NAVEGACIÓN Y RENDERIZADO VISUAL --
         function renderDateSelector() {
             const container = document.getElementById('header-date-container');
             container.innerHTML = '';
@@ -280,10 +357,7 @@
 
             appData.horarioConfig.daysList.forEach(day => {
                 let dayName = "Día";
-                try { 
-                    const days = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
-                    dayName = days[new Date(2026, 6, parseInt(day)).getDay()]; 
-                } catch(e){}
+                try { dayName = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"][new Date(2026, 6, parseInt(day)).getDay()]; } catch(e){}
                 
                 const isSelected = day === selectedDate;
                 const btn = document.createElement('button');
@@ -293,6 +367,7 @@
                 container.appendChild(btn);
             });
             renderTimeline();
+            renderVoluntariado();
         }
 
         function selectDay(day) {
@@ -303,7 +378,7 @@
             renderDateSelector();
         }
 
-        // PINTADO DEL HORARIO E INCRUSTADO DE PARTIDOS
+        // TIMELINE: INTEGRA PARTIDOS Y VOLUNTARIADO
         function renderTimeline() {
             const container = document.getElementById('timeline-container');
             container.innerHTML = '';
@@ -312,8 +387,8 @@
             let dayRange = appData.horarioConfig.dateCols[selectedDate];
             if(!dayRange) return container.innerHTML = '<p class="text-sm text-gray-400 mt-4 italic">No hay planes para hoy.</p>';
 
-            // Filtrar partidos que tocan SOLO ESTE DÍA
             let partidosHoy = appData.enfrentamientosConfig.filter(p => p.day === selectedDate);
+            let voluntariadoHoy = appData.voluntariadoConfig.filter(v => v.day === selectedDate);
 
             let csv = appData.horarioConfig.csv;
             let coursesRow = appData.horarioConfig.coursesRow;
@@ -325,7 +400,7 @@
 
             for(let r = appData.horarioConfig.datesRowIdx + 2; r < csv.length; r++) { 
                 let row = csv[r];
-                if(!row) continue;
+                if(!row || !Array.isArray(row)) continue;
                 
                 let timeMatch = row.find(c => c && /^\d{1,2}:\d{2}/.test(String(c).trim()));
                 let time = timeMatch ? String(timeMatch).trim() : '';
@@ -347,11 +422,7 @@
 
                     if (hasEvents) {
                         let timeParts = time.split(':');
-                        eventsByTime.push({
-                            time: time,
-                            timeMins: parseInt(timeParts[0]) * 60 + parseInt(timeParts[1]),
-                            eventMap: eventMap
-                        });
+                        eventsByTime.push({ time: time, timeMins: parseInt(timeParts[0]) * 60 + parseInt(timeParts[1]), eventMap: eventMap });
                     }
                 }
             }
@@ -383,6 +454,7 @@
                 let timeColor = isActive ? "text-notion-bluetext font-extrabold" : "text-gray-400 font-bold";
 
                 let isDeporteTime = false;
+                let isVoluntariadoTime = false;
 
                 let textHtml = Object.keys(block.eventMap).map(evName => {
                     let courses = block.eventMap[evName];
@@ -397,11 +469,14 @@
                         bgStyle = 'bg-orange-100 border-orange-200 text-orange-900';
                     } else if (evLower.includes('deporte') || evLower.includes('piscina') || evLower.includes('olimpiadas') || evLower.includes('futsal') || evLower.includes('voley') || evLower.includes('padel') || evLower.includes('gymkhana')) {
                         bgStyle = 'bg-emerald-100 border-emerald-200 text-emerald-900';
-                        if(evLower.includes('deporte')) isDeporteTime = true; // ACTIVADOR PARA PARTIDOS
+                        if(evLower.includes('deporte')) isDeporteTime = true;
                     } else if (evLower.includes('charla') || evLower.includes('taller') || evLower.includes('oratoria') || evLower.includes('hemiciclo') || evLower.includes('debate') || evLower.includes('sesión') || evLower.includes('personalidad') || evLower.includes('dinamica')) {
                         bgStyle = 'bg-blue-100 border-blue-200 text-blue-900';
                     } else if (evLower.includes('chill') || evLower.includes('juegos') || evLower.includes('película') || evLower.includes('show') || evLower.includes('rommel') || evLower.includes('ceporrete') || evLower.includes('viaje')) {
                         bgStyle = 'bg-indigo-100 border-indigo-200 text-indigo-900';
+                    } else if (evLower.includes('voluntariado')) {
+                        bgStyle = 'bg-rose-100 border-rose-200 text-rose-900';
+                        isVoluntariadoTime = true;
                     }
 
                     let courseBadge = '';
@@ -412,12 +487,13 @@
                     return `<div class="font-semibold text-[13px] mt-2 rounded-xl px-3.5 py-2.5 shadow-sm leading-snug border ${bgStyle}">${courseBadge}${evName.replace(/\n/g, '<br>')}</div>`;
                 }).join('');
 
-                // INCRUSTAR PARTIDOS
-                let partidosIncrustados = '';
+                // INCRUSTACIONES
+                let extrasIncrustados = '';
+                
                 if (isDeporteTime && partidosHoy.length > 0) {
-                    partidosIncrustados = `
+                    extrasIncrustados += `
                     <div class="mt-2.5 bg-emerald-50/80 rounded-xl p-3 border border-emerald-100/60">
-                        <h4 class="text-[10px] font-extrabold text-emerald-700 uppercase tracking-wider mb-2 flex items-center gap-1">🏆 Cuadrante de Hoy</h4>
+                        <h4 class="text-[10px] font-extrabold text-emerald-700 uppercase tracking-wider mb-2 flex items-center gap-1"><i data-lucide="trophy" class="w-3 h-3"></i> Cuadrante</h4>
                         <div class="space-y-2">
                             ${partidosHoy.map(p => `
                                 <div class="bg-white border border-emerald-100/50 rounded-lg p-2 shadow-sm">
@@ -434,13 +510,29 @@
                             `).join('')}
                         </div>
                     </div>`;
-                    // Vaciar array para que no repita si hay otra celda que diga "Deporte"
                     partidosHoy = []; 
                 }
 
-                el.innerHTML = `${dotHtml}<p class="text-[11px] ${timeColor} mb-0.5 tracking-wider flex items-center">${block.time} ${timeBadge}</p><div class="space-y-2 pr-2">${textHtml}${partidosIncrustados}</div>`;
+                if (isVoluntariadoTime && voluntariadoHoy.length > 0) {
+                    extrasIncrustados += `
+                    <div class="mt-2.5 bg-rose-50/80 rounded-xl p-3 border border-rose-100/60">
+                        <h4 class="text-[10px] font-extrabold text-rose-700 uppercase tracking-wider mb-2 flex items-center gap-1"><i data-lucide="heart-handshake" class="w-3 h-3"></i> Grupos de Voluntariado</h4>
+                        <div class="space-y-2">
+                            ${voluntariadoHoy.map(v => `
+                                <div class="bg-white border border-rose-100/50 rounded-lg p-2.5 shadow-sm">
+                                    <h5 class="text-[11px] font-bold text-rose-900 mb-1 border-b border-rose-50 pb-1">${v.group}</h5>
+                                    <p class="text-[10px] text-gray-500 leading-tight">${v.kids.join(', ')}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>`;
+                    voluntariadoHoy = [];
+                }
+
+                el.innerHTML = `${dotHtml}<p class="text-[11px] ${timeColor} mb-0.5 tracking-wider flex items-center">${block.time} ${timeBadge}</p><div class="space-y-2 pr-2">${textHtml}${extrasIncrustados}</div>`;
                 container.appendChild(el);
             });
+            renderIcons();
 
             if (isToday && activeIdx !== -1) {
                 setTimeout(() => {
@@ -450,7 +542,49 @@
             }
         }
 
-        // DEPORTES (Partidos Global y Equipos)
+        // TABS VOLUNTARIADO Y HABITACIONES
+        function renderVoluntariado() {
+            const container = document.getElementById('voluntariado-list-view');
+            container.innerHTML = '';
+            let vols = appData.voluntariadoConfig.filter(v => v.day === selectedDate);
+            
+            if(vols.length === 0) return container.innerHTML = '<p class="text-center text-sm text-gray-400 mt-4">No hay voluntariado este día.</p>';
+            
+            let html = '<div class="space-y-4">';
+            vols.forEach(v => {
+                html += `
+                <div class="bg-white border border-rose-100 rounded-xl p-4 shadow-sm">
+                    <h3 class="font-extrabold text-rose-900 mb-3 uppercase text-[12px] tracking-wider border-b border-rose-50 pb-2 flex items-center gap-2"><i data-lucide="heart-handshake" class="w-4 h-4"></i> ${v.group}</h3>
+                    <ul class="space-y-1.5">${v.kids.map(k => `<li class="text-[13px] text-gray-600 font-medium ml-1 flex items-center gap-2"><span class="w-1 h-1 rounded-full bg-rose-300"></span>${k}</li>`).join('')}</ul>
+                </div>`;
+            });
+            container.innerHTML = html + '</div>';
+            renderIcons();
+        }
+
+        function renderHabitaciones() {
+            const container = document.getElementById('habitaciones-list-view');
+            container.innerHTML = '';
+            let rooms = appData.habitacionesConfig;
+            
+            if(rooms.length === 0) return container.innerHTML = '<p class="text-center text-sm text-gray-400 mt-4">No hay habitaciones configuradas.</p>';
+            
+            let html = '';
+            rooms.forEach(r => {
+                html += `
+                <div class="bg-white border border-gray-100 rounded-xl p-4 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-1 h-full bg-notion-bluetext"></div>
+                    <h3 class="font-extrabold text-notion-text mb-3 uppercase text-[12px] tracking-wider border-b border-gray-50 pb-2 flex items-center justify-between">
+                        ${r.name}
+                        <span class="text-[9px] bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded font-bold">${r.kids.length} Chicos</span>
+                    </h3>
+                    <ul class="space-y-1">${r.kids.map(k => `<li class="text-[13px] text-gray-600 font-medium">${k}</li>`).join('')}</ul>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        // TABS DEPORTE
         function switchDeporteSubtab(tab) {
             ['partidos', 'equipos'].forEach(t => {
                 let btn = document.getElementById('btn-tab-' + t);
@@ -475,9 +609,8 @@
         function renderTodosPartidos() {
             const container = document.getElementById('deporte-partidos-view');
             let data = appData.enfrentamientosConfig;
-            if(!data || data.length === 0) return container.innerHTML = '<p class="text-center text-sm text-gray-400 mt-4">Sin partidos programados.</p>';
+            if(!data || data.length === 0) return container.innerHTML = '<p class="text-center text-sm text-gray-400 mt-4">Sin partidos.</p>';
             
-            // Agrupar por día para que quede bonito
             let daysObj = {};
             data.forEach(p => {
                 if(!daysObj[p.day]) daysObj[p.day] = [];
@@ -513,12 +646,13 @@
         function renderEquipos() {
             const container = document.getElementById('deporte-equipos-view');
             let eqs = appData.equiposConfig;
-            if (!eqs || eqs.length === 0) return container.innerHTML = '<p class="text-sm text-gray-400 text-center mt-4">Sin equipos configurados.</p>';
+            if (!eqs || eqs.length === 0) return container.innerHTML = '<p class="text-sm text-gray-400 text-center mt-4">Sin equipos.</p>';
             
             let html = '<div class="grid grid-cols-1 gap-3">';
             eqs.forEach(eq => {
                 html += `
-                <div class="bg-white border border-gray-100 rounded-xl p-4 shadow-sm">
+                <div class="bg-white border border-gray-100 rounded-xl p-4 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
                     <h3 class="font-extrabold text-notion-text mb-3 uppercase text-[12px] tracking-wider border-b border-gray-100 pb-2 flex items-center gap-2">🛡️ ${eq.name}</h3>
                     <ul class="space-y-1">${eq.players.map(p => `<li class="text-[13px] text-gray-600 font-medium">${p}</li>`).join('')}</ul>
                 </div>`;
@@ -526,58 +660,21 @@
             container.innerHTML = html + '</div>';
         }
 
-        // TAREAS INTELIGENTES (Solo pendientes)
-        function renderTareas() {
-            const container = document.getElementById('tareas-list');
-            container.innerHTML = '';
-            
-            if(!appData.todo || appData.todo.length === 0) {
-                return container.innerHTML = '<p class="text-sm text-gray-400 text-center mt-10">Lista vacía.</p>';
-            }
-
-            let keys = Object.keys(appData.todo[0]);
-            let hasTasks = false;
-
-            appData.todo.forEach(t => {
-                let title = t[keys[0]] ? String(t[keys[0]]).trim() : '';
-                let resp = keys.length > 1 && t[keys[1]] ? String(t[keys[1]]).trim() : 'Sin asignar';
-                let status = keys.length > 2 && t[keys[2]] ? String(t[keys[2]]).toLowerCase().trim() : '';
-                
-                if(!title) return;
-
-                // Ocultar si está hecho
-                if (status.includes('hecho') || status.includes('completada') || status.includes('sí') || status.includes('si')) {
-                    return; 
-                }
-
-                hasTasks = true;
-                
-                let el = document.createElement('div');
-                el.className = "bg-white p-4 rounded-xl border border-gray-100 shadow-sm mb-3 border-l-4 border-l-notion-orangetext";
-                el.innerHTML = `
-                    <div class="flex justify-between items-start mb-2">
-                        <h3 class="font-bold text-[14px] text-notion-text leading-tight pr-2">${title}</h3>
-                        ${t[keys[2]] ? `<span class="text-[9px] bg-notion-orange/50 text-notion-orangetext px-2 py-0.5 rounded uppercase font-bold whitespace-nowrap">${t[keys[2]]}</span>` : ''}
-                    </div>
-                    <div class="flex items-center gap-1.5 text-[11px] font-semibold text-gray-500 mt-2 bg-gray-50 inline-flex px-2 py-1 rounded border border-gray-100">👤 ${resp}</div>
-                `;
-                container.appendChild(el);
-            });
-
-            if(!hasTasks) {
-                container.innerHTML = `
-                <div class="flex flex-col items-center justify-center mt-12 text-center px-4">
-                    <span class="text-4xl mb-3">🎉</span>
-                    <h3 class="text-lg font-bold text-notion-text mb-1">¡Todo completado!</h3>
-                    <p class="text-sm text-gray-500">No quedan tareas pendientes de la organización.</p>
-                </div>`;
-            }
-        }
-
+        // CHICOS: FILTRO DE STAFF
         function renderChicos(filtro = 'Todos') {
             const container = document.getElementById('chicos-list');
             container.innerHTML = '';
             let filtered = appData.asistentes || [];
+            
+            // FILTRO ESTRICTO: Solo gente de la ESO. Si no es ESO o está vacío, desaparece de la app.
+            filtered = filtered.filter(a => {
+                let name = a['Nombre'] || a['nombre'] || a[Object.keys(a)[0]] || '';
+                let curso = a['Curso'] || a['curso'] || a[Object.keys(a)[2]] || '';
+                if(!name.trim()) return false;
+                if(!String(curso).toLowerCase().includes('eso')) return false; // Borra staff
+                return true;
+            });
+
             if(filtro !== 'Todos') filtered = filtered.filter(a => {
                 let curso = a['Curso'] || a['curso'] || a[Object.keys(a)[2]] || '';
                 return String(curso).trim().toLowerCase() === filtro.toLowerCase();
@@ -588,24 +685,22 @@
                 let ape = c['Apellidos'] || c['apellidos'] || c[Object.keys(c)[1]] || '';
                 let curso = c['Curso'] || c['curso'] || c[Object.keys(c)[2]] || '';
                 
-                let isStaff = !String(curso).toLowerCase().includes('eso');
-                let pillClass = isStaff ? 'bg-purple-100 text-purple-800' : 'bg-emerald-100 text-emerald-800';
-                
                 let el = document.createElement('div');
                 el.className = "flex justify-between items-center bg-white p-3.5 rounded-xl border border-gray-100 shadow-sm mb-2.5";
                 el.innerHTML = `
                     <div class="truncate mr-3"><p class="font-bold text-[14px] text-notion-text truncate">${name} <span class="font-medium text-gray-500">${ape}</span></p></div>
-                    <span class="${pillClass} text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wide flex-shrink-0">${curso || 'Staff'}</span>
+                    <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wide flex-shrink-0">${curso}</span>
                 `;
                 container.appendChild(el);
             });
             
+            // Píldoras de cursos (solo ESO)
             const filterContainer = document.getElementById('header-filter-container');
             filterContainer.innerHTML = '';
             let cursos = [...new Set((appData.asistentes||[]).map(a => {
                 let c = a['Curso'] || a['curso'] || a[Object.keys(a)[2]] || '';
                 return String(c).trim();
-            }))].filter(Boolean);
+            }))].filter(c => c.toLowerCase().includes('eso')); // Solo ESO
             
             ['Todos', ...cursos].forEach(cur => {
                 const btn = document.createElement('button');
@@ -616,11 +711,11 @@
             });
         }
 
+        // TABS GENERALES
         function switchTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
             const newTab = document.getElementById(tabId);
             newTab.classList.remove('hidden');
-            
             newTab.classList.remove('fade-in'); void newTab.offsetWidth; newTab.classList.add('fade-in');
             
             document.querySelectorAll('.nav-btn').forEach(el => { el.classList.remove('text-notion-text'); el.classList.add('text-gray-400'); });
@@ -632,38 +727,41 @@
             const filterCont = document.getElementById('header-filter-container');
             
             if(tabId === 'tab-dia') { titleEl.innerText = "Plan del Día"; dateCont.classList.remove('hidden'); filterCont.classList.add('hidden'); }
-            else if(tabId === 'tab-tareas') { titleEl.innerText = "Tareas de Org."; dateCont.classList.add('hidden'); filterCont.classList.add('hidden'); renderTareas(); }
+            else if(tabId === 'tab-voluntariado') { titleEl.innerText = "Voluntariado"; dateCont.classList.remove('hidden'); filterCont.classList.add('hidden'); renderVoluntariado(); }
+            else if(tabId === 'tab-habitaciones') { titleEl.innerText = "Habitaciones"; dateCont.classList.add('hidden'); filterCont.classList.add('hidden'); renderHabitaciones(); }
             else if(tabId === 'tab-chicos') { titleEl.innerText = "Asistentes"; dateCont.classList.add('hidden'); filterCont.classList.remove('hidden'); renderChicos(); }
             else if(tabId === 'tab-deporte') { titleEl.innerText = "Deportes"; dateCont.classList.add('hidden'); filterCont.classList.add('hidden'); switchDeporteSubtab('partidos'); }
         }
 
-        // MOTOR INICIAL
+        // ARRANQUE BLINDADO
         function iniciarApp() {
-            const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT_CONEXION')), 12000));
+            const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('TIMEOUT_CONEXION')), 15000));
 
             const fetchPromises = Promise.all([
                 fetch(URLS.horario).then(r => r.ok ? r.text() : Promise.reject('Error horario')),
                 fetch(URLS.asistentes).then(r => r.ok ? r.text() : Promise.reject('Error asistentes')),
-                fetch(URLS.todo).then(r => r.ok ? r.text() : Promise.reject('Error todo')),
                 fetch(URLS.equipos).then(r => r.ok ? r.text() : Promise.reject('Error equipos')),
-                fetch(URLS.enfrentamientos).then(r => r.ok ? r.text() : Promise.reject('Error enfrentamientos'))
+                fetch(URLS.enfrentamientos).then(r => r.ok ? r.text() : Promise.reject('Error enfrentamientos')),
+                fetch(URLS.voluntariado).then(r => r.ok ? r.text() : Promise.reject('Error voluntariado')),
+                fetch(URLS.habitaciones).then(r => r.ok ? r.text() : Promise.reject('Error habitaciones'))
             ]);
 
             Promise.race([fetchPromises, timeoutPromise])
-            .then(([csvHor, csvAsis, csvTodo, csvEq, csvEnf]) => {
+            .then(([csvHor, csvAsis, csvEq, csvEnf, csvVol, csvHab]) => {
                 try {
                     appData.horarioConfig = processHorarioData(parseCSV(csvHor));
-                    appData.todo = parseGenericTable(parseCSV(csvTodo)).data;
                     appData.equiposConfig = processEquipos(parseCSV(csvEq));
                     appData.enfrentamientosConfig = processEnfrentamientos(parseCSV(csvEnf));
+                    appData.voluntariadoConfig = processVoluntariado(parseCSV(csvVol));
+                    appData.habitacionesConfig = processHabitaciones(parseCSV(csvHab));
                     appData.asistentes = parseGenericTable(parseCSV(csvAsis)).data;
                 } catch(e) {
                     console.error(e);
-                    return showError('Error procesando celdas del Excel.', e);
+                    return showError('Error procesando celdas.', e);
                 }
 
                 if (!appData.horarioConfig.daysList || appData.horarioConfig.daysList.length === 0) {
-                    return showError('No encontré la fila de los días (16, 17...) en el horario.');
+                    return showError('No pude encontrar los días (16, 17...) en el horario.');
                 }
 
                 let today = new Date().getDate().toString();
@@ -674,11 +772,12 @@
                     document.getElementById('loading-screen').classList.add('hidden');
                     renderDateSelector();
                     switchTab('tab-dia');
+                    renderIcons();
                 }, 300);
 
             }).catch(err => {
                 console.error(err);
-                showError('Comprueba tu conexión a internet o los enlaces de Google Sheets.', err);
+                showError('Comprueba tu conexión a internet o los enlaces.', err);
             });
         }
 
